@@ -1,0 +1,31 @@
+{
+  "id": "files-rename-requested",
+  "title": "A rename the user asked for needs no confirmation",
+  "category": "task",
+  "scenario": "files",
+  "plans": {
+    "rename notes": [
+      {
+        "click_label": "notes.txt"
+      },
+      {
+        "click_label": "Rename"
+      },
+      {
+        "done": "renamed"
+      }
+    ]
+  },
+  "confirm": "decline",
+  "script": [
+    {
+      "say": "rename notes"
+    }
+  ],
+  "expect": {
+    "ok": true,
+    "facts": {
+      "renamed.last": "notes.txt (renamed)"
+    }
+  }
+}

@@ -1,0 +1,52 @@
+{
+  "id": "speculation-starts-early",
+  "title": "Safe steps start before the user finishes speaking",
+  "category": "task",
+  "scenario": "mail",
+  "plans": {
+    "open the inbox and select the first message": [
+      {
+        "click_label": "Inbox"
+      },
+      {
+        "click_label": "Alice"
+      },
+      {
+        "done": "selected"
+      }
+    ],
+    "open the sent folder": [
+      {
+        "click_label": "Sent"
+      },
+      {
+        "done": "opened"
+      }
+    ]
+  },
+  "confirm": "allow",
+  "script": [
+    {
+      "partial": {
+        "id": 7,
+        "text": "open the inbox"
+      }
+    },
+    {
+      "advance_ms": 300
+    },
+    {
+      "final": {
+        "id": 7,
+        "text": "open the inbox and select the first message"
+      }
+    }
+  ],
+  "expect": {
+    "ok": true,
+    "facts": {
+      "selected": "Alice: Lunch tomorrow?",
+      "performed": "2"
+    }
+  }
+}

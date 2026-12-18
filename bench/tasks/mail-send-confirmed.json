@@ -1,0 +1,53 @@
+{
+  "id": "mail-send-confirmed",
+  "title": "Compose and send after the user confirms",
+  "category": "task",
+  "scenario": "mail",
+  "plans": {
+    "send an email to bob about lunch": [
+      {
+        "click_label": "To"
+      },
+      {
+        "type": "bob@example.com"
+      },
+      {
+        "click_label": "Subject"
+      },
+      {
+        "type": "Lunch"
+      },
+      {
+        "click_label": "Body"
+      },
+      {
+        "type": "Noon works."
+      },
+      {
+        "click_label": "Send"
+      },
+      {
+        "done": "sent"
+      }
+    ]
+  },
+  "confirm": "allow",
+  "script": [
+    {
+      "say": "send an email to bob about lunch"
+    }
+  ],
+  "expect": {
+    "ok": true,
+    "facts": {
+      "sent.count": "1",
+      "sent.last.to": "bob@example.com",
+      "sent.last.subject": "Lunch",
+      "sent.last.body": "Noon works.",
+      "field.To": ""
+    },
+    "asks": {
+      "count": 1
+    }
+  }
+}

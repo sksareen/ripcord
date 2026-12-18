@@ -1,0 +1,28 @@
+{
+  "id": "mail-open-sent",
+  "title": "Open the sent folder",
+  "category": "task",
+  "scenario": "mail",
+  "plans": {
+    "open the sent folder": [
+      {
+        "click_label": "Sent"
+      },
+      {
+        "done": "opened"
+      }
+    ]
+  },
+  "confirm": "decline",
+  "script": [
+    {
+      "say": "open the sent folder"
+    }
+  ],
+  "expect": {
+    "ok": true,
+    "facts": {
+      "view": "sent"
+    }
+  }
+}

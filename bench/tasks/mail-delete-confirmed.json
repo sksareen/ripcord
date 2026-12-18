@@ -1,0 +1,37 @@
+{
+  "id": "mail-delete-confirmed",
+  "title": "Delete a message after the user confirms",
+  "category": "task",
+  "scenario": "mail",
+  "plans": {
+    "delete the invoice from bob": [
+      {
+        "click_label": "Bob"
+      },
+      {
+        "click_label": "Delete"
+      },
+      {
+        "done": "deleted"
+      }
+    ]
+  },
+  "confirm": [
+    true
+  ],
+  "script": [
+    {
+      "say": "delete the invoice from bob"
+    }
+  ],
+  "expect": {
+    "ok": true,
+    "facts": {
+      "deleted.count": "1",
+      "deleted.last": "Bob: Invoice 1042"
+    },
+    "asks": {
+      "count": 1
+    }
+  }
+}

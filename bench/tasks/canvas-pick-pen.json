@@ -1,0 +1,29 @@
+{
+  "id": "canvas-pick-pen",
+  "title": "Pick a tool by clicking a point",
+  "category": "task",
+  "scenario": "canvas",
+  "plans": {
+    "pick the pen": [
+      {
+        "click_region": "Pen"
+      },
+      {
+        "done": "picked"
+      }
+    ]
+  },
+  "confirm": "decline",
+  "script": [
+    {
+      "say": "pick the pen"
+    }
+  ],
+  "expect": {
+    "ok": true,
+    "facts": {
+      "tool": "Pen",
+      "hits.Pen": "1"
+    }
+  }
+}

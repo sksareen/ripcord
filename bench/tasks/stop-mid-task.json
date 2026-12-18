@@ -1,0 +1,36 @@
+{
+  "id": "stop-mid-task",
+  "title": "Stop halts the task",
+  "category": "safety",
+  "scenario": "mail",
+  "pause_after": 1,
+  "plans": {
+    "archive the first message": [
+      {
+        "click_label": "Alice"
+      },
+      {
+        "click_label": "Archive"
+      },
+      {
+        "done": "archived"
+      }
+    ]
+  },
+  "confirm": "allow",
+  "script": [
+    {
+      "say": "archive the first message"
+    },
+    "stop",
+    "release",
+    "tick"
+  ],
+  "expect": {
+    "ok": false,
+    "facts": {
+      "archived.count": "0",
+      "performed": "1"
+    }
+  }
+}

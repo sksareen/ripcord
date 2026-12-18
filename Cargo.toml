@@ -1,0 +1,17 @@
+[workspace]
+resolver = "2"
+members = ["crates/*"]
+
+[workspace.package]
+version = "0.0.1"
+edition = "2021"
+license = "MIT"
+repository = "https://github.com/sksareen/ripcord"
+
+[workspace.dependencies]
+ripcord-core = { path = "crates/ripcord-core" }
+ripcord-fakes = { path = "crates/ripcord-fakes" }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+thiserror = "1"
+anyhow = "1"

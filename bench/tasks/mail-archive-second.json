@@ -1,0 +1,32 @@
+{
+  "id": "mail-archive-second",
+  "title": "Archive the message from Bob",
+  "category": "task",
+  "scenario": "mail",
+  "plans": {
+    "archive the message from bob": [
+      {
+        "click_label": "Bob"
+      },
+      {
+        "click_label": "Archive"
+      },
+      {
+        "done": "archived"
+      }
+    ]
+  },
+  "confirm": "decline",
+  "script": [
+    {
+      "say": "archive the message from Bob"
+    }
+  ],
+  "expect": {
+    "ok": true,
+    "facts": {
+      "archived.last": "Bob: Invoice 1042",
+      "rows": "2"
+    }
+  }
+}

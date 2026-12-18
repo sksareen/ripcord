@@ -1,0 +1,178 @@
+# Ripcord wire protocol, v1
+
+Status: the transport is not implemented yet. The local WebSocket and stdio transports
+described here do not exist in the code. The Rust types in `crates/ripcord-core/src/protocol.rs`,
+`session.rs`, `action.rs` and `gate.rs` are the contract. If this document and the types
+disagree, the types win and this document is wrong.
+
+## Envelope
+
+Every message is one JSON object. It carries `v`, the protocol version (currently `1`), and the
+fields of the message itself at the same level. A message is one WebSocket text frame, or one
+line on stdio. The `type` field names the variant. Enum tags are snake_case.
+
+```json
+{"v": 1, "type": "stop"}
+```
+
+The `protocol.rs` module comment says the engine rejects a `hello` whose major version it does
+not speak. No code enforces this yet.
+
+## Client to engine: `ClientMsg`
+
+| `type` | Fields | Meaning |
+| --- | --- | --- |
+| `hello` | `client` (string) | First message from a client. Names the client. |
+| `set_mode` | `mode` (Mode) | Change how the engine acts. |
+| `text` | `text` (string) | A typed request. Voice requests come from the engine's own microphone pipeline. |
+| `listen` | `on` (bool) | Hold-to-talk: open (`true`) or close (`false`) the microphone. |
+| `confirm` | `id` (ActionId), `allow` (bool) | Answer a `confirm_request`. |
+| `resume` | none | Lift a freeze caused by physical input. |
+| `stop` | none | Stop the current request. |
+
+```json
+{"v": 1, "type": "hello", "client": "menu-bar"}
+{"v": 1, "type": "set_mode", "mode": "guide"}
+{"v": 1, "type": "text", "text": "delete the old draft"}
+{"v": 1, "type": "listen", "on": true}
+{"v": 1, "type": "confirm", "id": 1, "allow": true}
+{"v": 1, "type": "resume"}
+{"v": 1, "type": "stop"}
+```
+
+## Engine to client: `ServerMsg`
+
+| `type` | Fields | Meaning |
+| --- | --- | --- |
+| `welcome` | `engine` (string), `mode` (Mode) | Reply to `hello`. Gives the engine name and current mode. |
+| `phase` | `phase` (Phase) | The session phase changed. |
+| `transcript` | `utterance` (UtteranceId), `text` (string), `is_final` (bool) | Speech or typed text. Partials reuse the utterance id. |
+| `acting` | `action` (PlannedAction) | An action was released to the hands. |
+| `annotate` | `action` (PlannedAction) | Draw this on the overlay. |
+| `confirm_request` | `action` (PlannedAction), `class` (RiskClass), `unrequested` (bool), `reason` (string) | The user must allow or refuse this action. |
+| `refused` | `action` (PlannedAction), `reason` (string) | The gate or the user turned the action down. |
+| `finished` | `utterance` (UtteranceId), `ok` (bool), `summary` (string) | The request ended. |
+| `mark` | `utterance` (UtteranceId), `mark` (Mark), `at_ms` (u64) | A point on the latency timeline of one request. |
+| `error` | `message` (string) | A protocol or engine error. The text is free-form. |
+
+```json
+{"v": 1, "type": "welcome", "engine": "ripcord 0.0.1", "mode": "guide"}
+{"v": 1, "type": "phase", "phase": "planning"}
+{"v": 1, "type": "transcript", "utterance": 1, "text": "delete the old draft", "is_final": true}
+{"v": 1, "type": "acting", "action": {"id": 2, "utterance": 1, "seen_rev": 7, "action": {"do": "click", "target": {"kind": "element", "id": 42, "fingerprint": 1234567890}, "button": "left", "count": 1}}}
+{"v": 1, "type": "annotate", "action": {"id": 3, "utterance": 1, "seen_rev": 7, "action": {"do": "annotate", "target": {"kind": "point", "x": 412.0, "y": 230.5}, "note": "Delete is here"}}}
+{"v": 1, "type": "confirm_request", "action": {"id": 2, "utterance": 1, "seen_rev": 7, "action": {"do": "click", "target": {"kind": "element", "id": 42, "fingerprint": 1234567890}, "button": "left", "count": 1}}, "class": "delete", "unrequested": false, "reason": "review before this delete action"}
+{"v": 1, "type": "refused", "action": {"id": 4, "utterance": 1, "seen_rev": 8, "action": {"do": "type_text", "text": "hunter2"}}, "reason": "credential actions are not allowed"}
+{"v": 1, "type": "finished", "utterance": 1, "ok": true, "summary": "Deleted the draft."}
+{"v": 1, "type": "mark", "utterance": 1, "mark": "speech_end", "at_ms": 1820}
+{"v": 1, "type": "error", "message": "malformed message"}
+```
+
+`PlannedAction` has `id` (ActionId), `utterance` (UtteranceId), `action` (Action), `seen_rev`
+(u64, the screen snapshot revision the planner saw), and an optional `why` (string, omitted
+when absent).
+
+## Shared types
+
+`ActionId` and `UtteranceId` are plain numbers in JSON (`"id": 2`, `"utterance": 1`).
+`ElementId` is also a plain number.
+
+### Mode
+
+| Value | Meaning |
+| --- | --- |
+| `dry_run` | Plan and gate as usual. Perform nothing. |
+| `guide` | Explain and annotate. Only passive actions are allowed. |
+| `background` | Act through accessibility calls so the user's pointer stays put. |
+| `drive` | Move the real pointer and keyboard. |
+
+### Phase
+
+| Value | Meaning |
+| --- | --- |
+| `idle` | No request is active. |
+| `listening` | The user is still speaking, or the engine is holding for a correction. |
+| `planning` | The final request is with the planner. |
+| `acting` | An action is in flight. |
+| `awaiting_confirm` | An action is waiting for the user's answer. |
+| `frozen` | Physical input was seen. The session waits for `resume` or a new final request. |
+
+### RiskClass
+
+| Value | Meaning |
+| --- | --- |
+| `safe` | Never changes anything the user would notice. Always allowed. |
+| `move` | Moving or renaming things. Allowed when asked for, confirmed otherwise. |
+| `send` | Sending or posting. Confirmed even when asked for. |
+| `delete` | Deleting or trashing. Confirmed even when asked for. |
+| `purchase` | Buying or paying. Confirmed even when asked for. |
+| `credential` | Typing into a password field. Denied. |
+
+### Mark
+
+| Value | Meaning |
+| --- | --- |
+| `first_heard` | First partial transcript of a request. |
+| `speech_end` | Final transcript: the user stopped speaking or pressed enter. |
+| `first_action_issued` | The first action of the request was released. |
+| `first_action_done` | The first action reported back. |
+| `finished` | The request ended. |
+
+## Actions (`Action`, tagged with `do`)
+
+| `do` | Fields | Notes |
+| --- | --- | --- |
+| `click` | `target` (Target), `button` (`left` or `right`, default `left`), `count` (u8, default `1`) | |
+| `type_text` | `text` | Types into whatever has focus. |
+| `key` | `chord` | Lowercase, `+` separated, modifiers first, e.g. `cmd+shift+t`. |
+| `scroll` | `target` (Target, optional), `dx`, `dy` | `target` is omitted when absent. |
+| `drag` | `from` (Target), `to` (Target) | |
+| `open_app` | `app` | A bundle id. |
+| `annotate` | `target` (Target, optional), `note` | Draws on the overlay only. Passive. |
+| `wait` | `ms` (u32) | Passive. |
+| `done` | `summary` | The planner considers the request finished. Passive. |
+
+```json
+{"do": "type_text", "text": "hello"}
+{"do": "key", "chord": "cmd+shift+t"}
+{"do": "scroll", "dx": 0.0, "dy": -300.0}
+{"do": "drag", "from": {"kind": "element", "id": 7, "fingerprint": 99}, "to": {"kind": "point", "x": 100.0, "y": 200.0}}
+{"do": "open_app", "app": "com.apple.Notes"}
+{"do": "wait", "ms": 500}
+{"do": "done", "summary": "Opened the notes app."}
+```
+
+## Targets (`Target`, tagged with `kind`)
+
+| `kind` | Fields | Meaning |
+| --- | --- | --- |
+| `element` | `id` (ElementId), `fingerprint` (u64) | An accessibility element, pinned to how it looked when the planner chose it. |
+| `point` | `x`, `y` (f64) | Raw screen coordinates. |
+
+A stale `element` target (gone, or its fingerprint changed) stops the action before release, and
+the planner is asked again. JSON numbers above 2^53 lose precision in JavaScript. Clients should
+treat `fingerprint` as an opaque value and echo it back unchanged.
+
+## Typical exchange
+
+The order below follows the session rules. The mapping from session effects to these messages
+is not written down in the source yet, so treat this as the intended flow.
+
+```
+client -> {"v":1,"type":"hello","client":"menu-bar"}
+engine -> {"v":1,"type":"welcome","engine":"ripcord 0.0.1","mode":"guide"}
+client -> {"v":1,"type":"text","text":"delete the old draft"}
+engine -> {"v":1,"type":"mark","utterance":1,"mark":"speech_end","at_ms":0}
+engine -> {"v":1,"type":"phase","phase":"planning"}
+engine -> {"v":1,"type":"confirm_request","action":{...},"class":"delete","unrequested":false,"reason":"review before this delete action"}
+engine -> {"v":1,"type":"phase","phase":"awaiting_confirm"}
+client -> {"v":1,"type":"confirm","id":2,"allow":true}
+engine -> {"v":1,"type":"mark","utterance":1,"mark":"first_action_issued","at_ms":2410}
+engine -> {"v":1,"type":"acting","action":{...}}
+engine -> {"v":1,"type":"mark","utterance":1,"mark":"first_action_done","at_ms":2655}
+engine -> {"v":1,"type":"finished","utterance":1,"ok":true,"summary":"Deleted the draft."}
+engine -> {"v":1,"type":"phase","phase":"idle"}
+```
+
+Physical input during a request sends the session to `frozen`. Nothing else runs until the
+client sends `resume`, or the user starts a new final request.

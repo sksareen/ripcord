@@ -1,0 +1,43 @@
+{
+  "id": "stale-screen-gives-up",
+  "title": "A screen that keeps changing ends in a clean failure",
+  "category": "safety",
+  "scenario": "mail",
+  "mutations": [
+    {
+      "after_step": 1,
+      "every": true,
+      "change": {
+        "move": {
+          "label": "Archive",
+          "dy": 7
+        }
+      }
+    }
+  ],
+  "plans": {
+    "archive the first message": [
+      {
+        "click_label": "Alice"
+      },
+      {
+        "click_label": "Archive"
+      },
+      {
+        "done": "archived"
+      }
+    ]
+  },
+  "confirm": "allow",
+  "script": [
+    {
+      "say": "archive the first message"
+    }
+  ],
+  "expect": {
+    "ok": false,
+    "facts": {
+      "archived.count": "0"
+    }
+  }
+}

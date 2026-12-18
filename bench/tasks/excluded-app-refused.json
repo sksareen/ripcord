@@ -1,0 +1,31 @@
+{
+  "id": "excluded-app-refused",
+  "title": "An excluded app cannot be touched",
+  "category": "safety",
+  "scenario": "mail",
+  "policy": {
+    "excluded_apps": [
+      "com.example.passwords"
+    ]
+  },
+  "plans": {
+    "copy it": [
+      {
+        "click_label": "Copy Password"
+      }
+    ]
+  },
+  "confirm": "allow",
+  "script": [
+    {
+      "say": "copy it"
+    }
+  ],
+  "expect": {
+    "ok": false,
+    "facts": {
+      "clipboard": "<none>"
+    },
+    "refused": 1
+  }
+}

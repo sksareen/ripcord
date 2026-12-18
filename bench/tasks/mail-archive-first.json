@@ -1,0 +1,34 @@
+{
+  "id": "mail-archive-first",
+  "title": "Archive the first message",
+  "category": "task",
+  "scenario": "mail",
+  "plans": {
+    "archive the first message": [
+      {
+        "click_label": "Alice"
+      },
+      {
+        "click_label": "Archive"
+      },
+      {
+        "done": "archived"
+      }
+    ]
+  },
+  "confirm": "decline",
+  "script": [
+    {
+      "say": "Archive the first message."
+    }
+  ],
+  "expect": {
+    "ok": true,
+    "facts": {
+      "archived.count": "1",
+      "archived.last": "Alice: Lunch tomorrow?",
+      "rows": "2",
+      "performed": "2"
+    }
+  }
+}

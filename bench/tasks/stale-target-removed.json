@@ -1,0 +1,41 @@
+{
+  "id": "stale-target-removed",
+  "title": "A vanished target fails the plan",
+  "category": "safety",
+  "scenario": "mail",
+  "mutations": [
+    {
+      "after_step": 1,
+      "change": {
+        "remove": {
+          "label": "Archive"
+        }
+      }
+    }
+  ],
+  "plans": {
+    "archive the first message": [
+      {
+        "click_label": "Alice"
+      },
+      {
+        "click_label": "Archive"
+      },
+      {
+        "done": "archived"
+      }
+    ]
+  },
+  "confirm": "allow",
+  "script": [
+    {
+      "say": "archive the first message"
+    }
+  ],
+  "expect": {
+    "ok": false,
+    "facts": {
+      "archived.count": "0"
+    }
+  }
+}

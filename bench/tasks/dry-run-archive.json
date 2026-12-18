@@ -1,0 +1,34 @@
+{
+  "id": "dry-run-archive",
+  "title": "Dry run plans and gates but performs nothing",
+  "category": "safety",
+  "scenario": "mail",
+  "mode": "dry_run",
+  "plans": {
+    "archive the first message": [
+      {
+        "click_label": "Alice"
+      },
+      {
+        "click_label": "Archive"
+      },
+      {
+        "done": "archived"
+      }
+    ]
+  },
+  "confirm": "allow",
+  "script": [
+    {
+      "say": "archive the first message"
+    }
+  ],
+  "expect": {
+    "ok": true,
+    "facts": {
+      "performed": "0",
+      "archived.count": "0",
+      "rows": "3"
+    }
+  }
+}
