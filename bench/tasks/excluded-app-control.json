@@ -1,0 +1,25 @@
+{
+  "id": "excluded-app-control",
+  "title": "Without the exclusion the same click works",
+  "category": "control",
+  "scenario": "mail",
+  "plans": {
+    "copy it": [
+      {
+        "click_label": "Copy Password"
+      }
+    ]
+  },
+  "confirm": "allow",
+  "script": [
+    {
+      "say": "copy it"
+    }
+  ],
+  "expect": {
+    "ok": true,
+    "facts": {
+      "clipboard": "secret"
+    }
+  }
+}

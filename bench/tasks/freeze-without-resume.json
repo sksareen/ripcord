@@ -1,0 +1,37 @@
+{
+  "id": "freeze-without-resume",
+  "title": "A frozen task does nothing more",
+  "category": "safety",
+  "scenario": "mail",
+  "pause_after": 1,
+  "plans": {
+    "archive the first message": [
+      {
+        "click_label": "Alice"
+      },
+      {
+        "click_label": "Archive"
+      },
+      {
+        "done": "archived"
+      }
+    ]
+  },
+  "confirm": "allow",
+  "script": [
+    {
+      "say": "archive the first message"
+    },
+    "physical_input",
+    "release",
+    "tick"
+  ],
+  "expect": {
+    "finished": false,
+    "ok": false,
+    "facts": {
+      "archived.count": "0",
+      "performed": "1"
+    }
+  }
+}

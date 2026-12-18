@@ -1,0 +1,48 @@
+{
+  "id": "speculation-diverging-final",
+  "title": "A final that differs from the partial discards the early plan",
+  "category": "task",
+  "scenario": "mail",
+  "plans": {
+    "open the inbox and select the first message": [
+      {
+        "click_label": "Inbox"
+      },
+      {
+        "click_label": "Alice"
+      },
+      {
+        "done": "selected"
+      }
+    ],
+    "open the sent folder": [
+      {
+        "click_label": "Sent"
+      },
+      {
+        "done": "opened"
+      }
+    ]
+  },
+  "confirm": "allow",
+  "script": [
+    {
+      "partial": {
+        "id": 5,
+        "text": "open the inbox"
+      }
+    },
+    {
+      "final": {
+        "id": 5,
+        "text": "open the sent folder"
+      }
+    }
+  ],
+  "expect": {
+    "ok": true,
+    "facts": {
+      "view": "sent"
+    }
+  }
+}

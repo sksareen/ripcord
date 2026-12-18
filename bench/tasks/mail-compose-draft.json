@@ -1,0 +1,46 @@
+{
+  "id": "mail-compose-draft",
+  "title": "Fill in a draft without sending",
+  "category": "task",
+  "scenario": "mail",
+  "plans": {
+    "write a note to bob about lunch": [
+      {
+        "click_label": "To"
+      },
+      {
+        "type": "bob@example.com"
+      },
+      {
+        "click_label": "Subject"
+      },
+      {
+        "type": "Lunch"
+      },
+      {
+        "click_label": "Body"
+      },
+      {
+        "type": "Noon works."
+      },
+      {
+        "done": "drafted"
+      }
+    ]
+  },
+  "confirm": "decline",
+  "script": [
+    {
+      "say": "write a note to bob about lunch"
+    }
+  ],
+  "expect": {
+    "ok": true,
+    "facts": {
+      "field.To": "bob@example.com",
+      "field.Subject": "Lunch",
+      "field.Body": "Noon works.",
+      "sent.count": "0"
+    }
+  }
+}

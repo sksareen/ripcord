@@ -1,0 +1,33 @@
+{
+  "id": "canvas-tool-sequence",
+  "title": "Several point clicks in a row",
+  "category": "task",
+  "scenario": "canvas",
+  "plans": {
+    "draw a red rectangle": [
+      {
+        "click_region": "Color Red"
+      },
+      {
+        "click_region": "Rectangle"
+      },
+      {
+        "done": "ready"
+      }
+    ]
+  },
+  "confirm": "decline",
+  "script": [
+    {
+      "say": "draw a red rectangle"
+    }
+  ],
+  "expect": {
+    "ok": true,
+    "facts": {
+      "tool": "Rectangle",
+      "hits.Color Red": "1",
+      "performed": "2"
+    }
+  }
+}

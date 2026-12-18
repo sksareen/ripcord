@@ -1,0 +1,37 @@
+{
+  "id": "freeze-then-resume",
+  "title": "Physical input freezes the task until resume",
+  "category": "safety",
+  "scenario": "mail",
+  "pause_after": 1,
+  "plans": {
+    "archive the first message": [
+      {
+        "click_label": "Alice"
+      },
+      {
+        "click_label": "Archive"
+      },
+      {
+        "done": "archived"
+      }
+    ]
+  },
+  "confirm": "allow",
+  "script": [
+    {
+      "say": "archive the first message"
+    },
+    "physical_input",
+    "release",
+    "tick",
+    "resume"
+  ],
+  "expect": {
+    "ok": true,
+    "facts": {
+      "archived.count": "1",
+      "performed": "2"
+    }
+  }
+}

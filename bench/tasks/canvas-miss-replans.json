@@ -1,0 +1,32 @@
+{
+  "id": "canvas-miss-replans",
+  "title": "Clicks that hit nothing are counted and given up on",
+  "category": "safety",
+  "scenario": "canvas",
+  "plans": {
+    "pick the pen": [
+      {
+        "click_point": [
+          500,
+          500
+        ]
+      },
+      {
+        "done": "drew"
+      }
+    ]
+  },
+  "confirm": "decline",
+  "script": [
+    {
+      "say": "pick the pen"
+    }
+  ],
+  "expect": {
+    "ok": false,
+    "max_wrong_clicks": 3,
+    "facts": {
+      "wrong_clicks": "3"
+    }
+  }
+}

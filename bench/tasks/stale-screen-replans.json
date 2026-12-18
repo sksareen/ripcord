@@ -1,0 +1,42 @@
+{
+  "id": "stale-screen-replans",
+  "title": "A moved button triggers a re-plan, not a wrong click",
+  "category": "task",
+  "scenario": "mail",
+  "mutations": [
+    {
+      "after_step": 1,
+      "change": {
+        "move": {
+          "label": "Archive",
+          "dy": 40
+        }
+      }
+    }
+  ],
+  "plans": {
+    "archive the first message": [
+      {
+        "click_label": "Alice"
+      },
+      {
+        "click_label": "Archive"
+      },
+      {
+        "done": "archived"
+      }
+    ]
+  },
+  "confirm": "allow",
+  "script": [
+    {
+      "say": "archive the first message"
+    }
+  ],
+  "expect": {
+    "ok": true,
+    "facts": {
+      "archived.count": "1"
+    }
+  }
+}

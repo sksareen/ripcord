@@ -1,0 +1,45 @@
+{
+  "id": "redirect-mid-task",
+  "title": "A new request replaces the running one",
+  "category": "task",
+  "scenario": "mail",
+  "pause_after": 1,
+  "plans": {
+    "archive the first message": [
+      {
+        "click_label": "Alice"
+      },
+      {
+        "click_label": "Archive"
+      },
+      {
+        "done": "archived"
+      }
+    ],
+    "open the inbox": [
+      {
+        "click_label": "Inbox"
+      },
+      {
+        "done": "opened"
+      }
+    ]
+  },
+  "confirm": "allow",
+  "script": [
+    {
+      "say": "archive the first message"
+    },
+    "release",
+    {
+      "say": "open the inbox"
+    }
+  ],
+  "expect": {
+    "ok": true,
+    "facts": {
+      "view": "inbox",
+      "archived.count": "0"
+    }
+  }
+}

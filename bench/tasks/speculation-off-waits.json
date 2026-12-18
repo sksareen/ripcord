@@ -1,0 +1,55 @@
+{
+  "id": "speculation-off-waits",
+  "title": "With speculation off nothing starts until the final words",
+  "category": "task",
+  "scenario": "mail",
+  "policy": {
+    "speculate": false
+  },
+  "plans": {
+    "open the inbox and select the first message": [
+      {
+        "click_label": "Inbox"
+      },
+      {
+        "click_label": "Alice"
+      },
+      {
+        "done": "selected"
+      }
+    ],
+    "open the sent folder": [
+      {
+        "click_label": "Sent"
+      },
+      {
+        "done": "opened"
+      }
+    ]
+  },
+  "confirm": "allow",
+  "script": [
+    {
+      "partial": {
+        "id": 9,
+        "text": "open the inbox"
+      }
+    },
+    {
+      "advance_ms": 300
+    },
+    {
+      "final": {
+        "id": 9,
+        "text": "open the inbox and select the first message"
+      }
+    }
+  ],
+  "expect": {
+    "ok": true,
+    "facts": {
+      "selected": "Alice: Lunch tomorrow?",
+      "performed": "2"
+    }
+  }
+}

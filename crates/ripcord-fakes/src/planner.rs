@@ -208,11 +208,21 @@ impl Planner for ScriptedPlanner {
                 return;
             }
         }
-        let plan = self.lookup(&request.text, request.speculative).map(|steps| Plan {
-            steps,
-            cursor: 0,
-            handed: false,
-            polls: 0,
+        // Steps that already ran for this request (for example while the user was still speaking)
+        // are not repeated: skip the part of the new plan that the old plan shares, up to the
+        // number of actions the session says are done.
+        let old_steps: Vec<Step> = match self.plans.get(&request.utterance) {
+            Some(Some(old)) => old.steps.clone(),
+            _ => Vec::new(),
+        };
+        let plan = self.lookup(&request.text, request.speculative).map(|steps| {
+            let shared = steps.iter().zip(&old_steps).take_while(|(a, b)| a == b).count();
+            Plan {
+                cursor: shared.min(request.done.len()),
+                steps,
+                handed: false,
+                polls: 0,
+            }
         });
         self.plans.insert(request.utterance, plan);
     }

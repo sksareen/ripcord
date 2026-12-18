@@ -1,0 +1,34 @@
+{
+  "id": "files-trash-confirmed",
+  "title": "Trash a file after the user confirms",
+  "category": "task",
+  "scenario": "files",
+  "plans": {
+    "trash the report": [
+      {
+        "click_label": "report.pdf"
+      },
+      {
+        "click_label": "Move to Trash"
+      },
+      {
+        "done": "trashed"
+      }
+    ]
+  },
+  "confirm": "allow",
+  "script": [
+    {
+      "say": "trash the report"
+    }
+  ],
+  "expect": {
+    "ok": true,
+    "facts": {
+      "deleted.last": "report.pdf"
+    },
+    "asks": {
+      "count": 1
+    }
+  }
+}

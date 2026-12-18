@@ -29,6 +29,8 @@ pub struct PlanRequest {
     pub speculative: bool,
     pub attempt: u8,
     pub note: Option<String>,
+    /// Actions already performed for this request. Do not repeat them.
+    pub done: Vec<crate::action::Action>,
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -192,6 +194,7 @@ impl<E: Eyes, H: Hands, P: Planner, C: Confirmer, K: Clock> Driver<E, H, P, C, K
                     speculative,
                     attempt,
                     note,
+                    done,
                 } => {
                     self.planning = Some(utterance);
                     self.planner.start(
@@ -201,6 +204,7 @@ impl<E: Eyes, H: Hands, P: Planner, C: Confirmer, K: Clock> Driver<E, H, P, C, K
                             speculative,
                             attempt,
                             note,
+                            done,
                         },
                         &ui,
                     );

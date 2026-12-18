@@ -360,3 +360,54 @@ fn stop_clears_everything() {
         )
         .is_empty());
 }
+
+#[test]
+fn a_longer_final_replans_but_reports_what_already_ran() {
+    let ui = ui(1);
+    let mut s = Session::new(Mode::Drive, Policy::default());
+    s.handle(0, heard("open the inbox", false), &ui);
+    s.handle(1, planned(&ui, 1), &ui);
+    s.handle(
+        2,
+        Event::Acted {
+            id: ActionId(1),
+            outcome: Outcome::Ok,
+        },
+        &ui,
+    );
+    let fx = s.handle(3, heard("open the inbox and archive it", true), &ui);
+    let done = fx.iter().find_map(|e| match e {
+        Effect::RequestPlan {
+            speculative: false,
+            done,
+            ..
+        } => Some(done.clone()),
+        _ => None,
+    });
+    assert_eq!(
+        done,
+        Some(vec![click(&ui, 1)]),
+        "the planner is told not to repeat the early click"
+    );
+}
+
+#[test]
+fn failed_actions_are_not_reported_as_done() {
+    let ui = ui(1);
+    let mut s = Session::new(Mode::Drive, Policy::default());
+    s.handle(0, heard("archive", true), &ui);
+    s.handle(1, planned(&ui, 3), &ui);
+    let fx = s.handle(
+        2,
+        Event::Acted {
+            id: ActionId(1),
+            outcome: Outcome::Failed {
+                reason: "missed".into(),
+            },
+        },
+        &ui,
+    );
+    assert!(fx
+        .iter()
+        .any(|e| matches!(e, Effect::RequestPlan { attempt: 1, done, .. } if done.is_empty())));
+}

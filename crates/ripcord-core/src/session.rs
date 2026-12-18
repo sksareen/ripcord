@@ -128,6 +128,10 @@ pub enum Effect {
         /// Why this is a re-plan, for the planner's benefit.
         #[serde(default, skip_serializing_if = "Option::is_none")]
         note: Option<String>,
+        /// Actions already performed for this request, oldest first. A planner must not repeat
+        /// them: this is how steps taken while the user was still speaking carry over.
+        #[serde(default, skip_serializing_if = "Vec::is_empty")]
+        done: Vec<Action>,
     },
     CancelPlan {
         utterance: UtteranceId,
@@ -170,6 +174,8 @@ struct Request {
     plan_done: bool,
     issued_any: bool,
     done_any: bool,
+    /// Actions that ran successfully for this request.
+    history: Vec<Action>,
 }
 
 #[derive(Debug, Clone)]
@@ -286,8 +292,11 @@ impl Session {
             }
             Event::Acted { id, outcome } => {
                 if self.in_flight.as_ref().is_some_and(|a| a.id == id) {
-                    self.in_flight = None;
+                    let acted = self.in_flight.take();
                     if let Some(r) = self.request.as_mut() {
+                        if let (true, Some(a)) = (outcome.succeeded(), acted) {
+                            r.history.push(a.action);
+                        }
                         if !r.done_any {
                             r.done_any = true;
                             out.push(Effect::Mark {
@@ -379,6 +388,7 @@ impl Session {
                 // The partial moved on: the speculative plan was for different words.
                 r.text = text.clone();
                 r.plan_done = false;
+                let done = r.history.clone();
                 self.drop_plan(id, out);
                 if self.policy.speculate {
                     out.push(Effect::RequestPlan {
@@ -387,6 +397,7 @@ impl Session {
                         speculative: true,
                         attempt: 0,
                         note: None,
+                        done,
                     });
                 }
                 return;
@@ -405,6 +416,7 @@ impl Session {
                 let r = self.request.as_mut().expect("still there");
                 r.text = text.clone();
                 r.plan_done = false;
+                let done = r.history.clone();
                 self.drop_plan(id, out);
                 out.push(Effect::RequestPlan {
                     utterance: id,
@@ -412,6 +424,7 @@ impl Session {
                     speculative: false,
                     attempt: 0,
                     note: None,
+                    done,
                 });
             }
             return;
@@ -441,6 +454,7 @@ impl Session {
             plan_done: false,
             issued_any: false,
             done_any: false,
+            history: Vec::new(),
         });
         if is_final {
             out.push(Effect::Mark {
@@ -454,6 +468,7 @@ impl Session {
                 speculative: false,
                 attempt: 0,
                 note: None,
+                done: Vec::new(),
             });
         } else {
             out.push(Effect::Mark {
@@ -468,6 +483,7 @@ impl Session {
                     speculative: true,
                     attempt: 0,
                     note: None,
+                    done: Vec::new(),
                 });
             }
         }
@@ -586,6 +602,11 @@ impl Session {
             );
             return;
         }
+        let done = self
+            .request
+            .as_ref()
+            .map(|r| r.history.clone())
+            .unwrap_or_default();
         self.drop_plan(id, out);
         out.push(Effect::RequestPlan {
             utterance: id,
@@ -593,6 +614,7 @@ impl Session {
             speculative,
             attempt,
             note: Some(note),
+            done,
         });
     }
 
