@@ -7,8 +7,8 @@ tokens are not visible from inside the session, so they are listed as "not measu
 
 ## Phase 0: Foundations (Spine + Bench)
 
-Started 2026-12-18 23:23 UTC, gate green at about 00:05 UTC on 2026-12-19 (about 42 minutes wall
-time, including waiting for the GitHub repo to exist).
+Started 2026-12-18 23:23 UTC, gate green at 23:47 UTC (about 24 minutes wall time, including
+waiting for the GitHub repo to exist).
 
 | Swarm / role | Model | Work | Tokens | Tool calls | Wall time |
 | --- | --- | --- | --- | --- | --- |
