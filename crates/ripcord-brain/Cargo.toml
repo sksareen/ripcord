@@ -1,0 +1,15 @@
+[package]
+name = "ripcord-brain"
+description = "Planners for Ripcord: the plan language, prompts, a streaming model planner and the router"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+ripcord-core.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+
+[dev-dependencies]
+ripcord-fakes.workspace = true

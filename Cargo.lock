@@ -1204,6 +1204,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "ripcord-brain"
+version = "0.0.1"
+dependencies = [
+ "ripcord-core",
+ "ripcord-fakes",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "ripcord-cli"
 version = "0.0.1"
 dependencies = [
