@@ -12,6 +12,7 @@ repository = "https://github.com/sksareen/ripcord"
 ripcord-core = { path = "crates/ripcord-core" }
 ripcord-fakes = { path = "crates/ripcord-fakes" }
 ripcord-brain = { path = "crates/ripcord-brain" }
+ripcord-engine = { path = "crates/ripcord-engine" }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 thiserror = "1"

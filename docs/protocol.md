@@ -1,9 +1,13 @@
 # Ripcord wire protocol, v1
 
-Status: the transport is not implemented yet. The local WebSocket and stdio transports
-described here do not exist in the code. The Rust types in `crates/ripcord-core/src/protocol.rs`,
-`session.rs`, `action.rs` and `gate.rs` are the contract. If this document and the types
-disagree, the types win and this document is wrong.
+Status: the stdio transport exists. `ripcord serve` (crate `ripcord-engine`) speaks this protocol
+on its standard input and output, one JSON message per line. A client starts the engine as a child
+process, so there is no port to open and nothing for another program or a web page to connect to.
+There is no WebSocket transport. Voice (`listen`) is not connected yet and answers with an `error`.
+
+The Rust types in `crates/ripcord-core/src/protocol.rs`, `session.rs`, `action.rs` and `gate.rs`
+are the contract. If this document and the types disagree, the types win and this document is
+wrong.
 
 ## Envelope
 
@@ -15,8 +19,8 @@ line on stdio. The `type` field names the variant. Enum tags are snake_case.
 {"v": 1, "type": "stop"}
 ```
 
-The `protocol.rs` module comment says the engine rejects a `hello` whose major version it does
-not speak. No code enforces this yet.
+The engine answers any message whose `v` it does not speak with an `error` and does nothing else.
+Until a client has said `hello`, every other message is answered with an `error`.
 
 ## Client to engine: `ClientMsg`
 
@@ -44,7 +48,7 @@ not speak. No code enforces this yet.
 
 | `type` | Fields | Meaning |
 | --- | --- | --- |
-| `welcome` | `engine` (string), `mode` (Mode) | Reply to `hello`. Gives the engine name and current mode. |
+| `welcome` | `engine` (string), `mode` (Mode) | Reply to `hello` and to `set_mode`. Gives the engine name and the mode now in force. |
 | `phase` | `phase` (Phase) | The session phase changed. |
 | `transcript` | `utterance` (UtteranceId), `text` (string), `is_final` (bool) | Speech or typed text. Partials reuse the utterance id. |
 | `acting` | `action` (PlannedAction) | An action was released to the hands. |
@@ -155,8 +159,14 @@ treat `fingerprint` as an opaque value and echo it back unchanged.
 
 ## Typical exchange
 
-The order below follows the session rules. The mapping from session effects to these messages
-is not written down in the source yet, so treat this as the intended flow.
+`ServerMsg::from_log` in `protocol.rs` is the whole mapping from the session to the wire: every
+entry of the session log either becomes one message or is internal (plan requests and screen
+snapshots are not sent). The exchange below is what the engine sends, with the latency marks
+between the lines left out.
+
+A `confirm_request` never blocks the engine. The session waits, doing nothing, until the client
+sends `confirm` with the action's id. An answer for any other id is ignored. If the client closes
+its end, whatever is running is stopped.
 
 ```
 client -> {"v":1,"type":"hello","client":"menu-bar"}

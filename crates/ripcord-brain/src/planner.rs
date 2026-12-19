@@ -12,7 +12,7 @@ use crate::lang::{parse_line, Line, LineBuffer};
 use crate::listing::{Limits, Listing, Resolved};
 use crate::model::{ChatModel, ChatStream, StreamPoll};
 use crate::prompt::{self, Turn};
-use ripcord_core::{Action, PlanPoll, PlanRequest, Planner, UiSnapshot, UtteranceId};
+use ripcord_core::{Action, Mode, PlanPoll, PlanRequest, Planner, UiSnapshot, UtteranceId};
 use std::collections::{BTreeMap, VecDeque};
 
 #[derive(Debug, Clone, PartialEq)]
@@ -84,6 +84,8 @@ struct Plan {
 pub struct StreamingPlanner<M> {
     model: M,
     config: BrainConfig,
+    /// In guide mode the model is asked to point things out instead of acting. The session
+    /// refuses anything else in that mode regardless; this only stops the model from trying.
     guide: bool,
     plans: BTreeMap<UtteranceId, Plan>,
     stats: BrainStats,
@@ -98,12 +100,6 @@ impl<M: ChatModel> StreamingPlanner<M> {
             plans: BTreeMap::new(),
             stats: BrainStats::default(),
         }
-    }
-
-    /// In guide mode the model is asked to point things out instead of acting. The session
-    /// refuses anything else in that mode regardless; this only stops the model from trying.
-    pub fn set_guide(&mut self, guide: bool) {
-        self.guide = guide;
     }
 
     pub fn stats(&self) -> BrainStats {
@@ -289,5 +285,9 @@ impl<M: ChatModel> Planner for StreamingPlanner<M> {
         if let Some(plan) = self.plans.get_mut(&utterance) {
             plan.held = false;
         }
+    }
+
+    fn mode_changed(&mut self, mode: Mode) {
+        self.guide = mode == Mode::Guide;
     }
 }

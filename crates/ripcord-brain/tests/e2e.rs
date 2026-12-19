@@ -359,11 +359,7 @@ fn guide_mode_points_instead_of_acting() {
         Mode::Guide,
         Policy::default(),
         ScriptedConfirmer::allow(),
-        |_, _| {
-            let mut planner = StreamingPlanner::new(model, config());
-            planner.set_guide(true);
-            planner
-        },
+        |_, _| StreamingPlanner::new(model, config()),
     );
     rig.say("how do I archive the first message?");
     run(&mut rig);

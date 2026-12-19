@@ -4,9 +4,10 @@
 //! message carries `v`, the protocol version. The engine rejects a `hello` whose major version
 //! it does not speak. See `docs/protocol.md`.
 
-use crate::action::{ActionId, PlannedAction, UtteranceId};
+use crate::action::{Action, ActionId, PlannedAction, UtteranceId};
+use crate::driver::LogEntry;
 use crate::gate::RiskClass;
-use crate::session::{Mark, Mode, Phase};
+use crate::session::{Effect, Event, Mark, Mode, Phase};
 use serde::{Deserialize, Serialize};
 
 pub const PROTOCOL_VERSION: u32 = 1;
@@ -55,6 +56,7 @@ pub enum ClientMsg {
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(tag = "type", rename_all = "snake_case")]
 pub enum ServerMsg {
+    /// The reply to `hello` and to `set_mode`: who the engine is and the mode now in force.
     Welcome {
         engine: String,
         mode: Mode,
@@ -98,6 +100,76 @@ pub enum ServerMsg {
     Error {
         message: String,
     },
+}
+
+impl ServerMsg {
+    /// What a client is told about one line of the session log, if anything.
+    ///
+    /// This is the whole mapping from the session to the wire. Planning is internal (a client
+    /// sees `phase: planning`, not the plan requests), and screen snapshots stay in the engine.
+    pub fn from_log(entry: &LogEntry) -> Option<ServerMsg> {
+        let effect = match entry {
+            LogEntry::Event {
+                event: Event::Heard {
+                    id, text, is_final, ..
+                },
+                ..
+            } => {
+                return Some(ServerMsg::Transcript {
+                    utterance: *id,
+                    text: text.clone(),
+                    is_final: *is_final,
+                })
+            }
+            LogEntry::Effect { effect, .. } => effect,
+            _ => return None,
+        };
+        Some(match effect {
+            Effect::Phase { phase } => ServerMsg::Phase { phase: *phase },
+            Effect::Execute { action, .. } if matches!(action.action, Action::Annotate { .. }) => {
+                ServerMsg::Annotate {
+                    action: action.clone(),
+                }
+            }
+            Effect::Execute { action, .. } => ServerMsg::Acting {
+                action: action.clone(),
+            },
+            Effect::AskConfirm {
+                action,
+                class,
+                unrequested,
+                reason,
+            } => ServerMsg::ConfirmRequest {
+                action: action.clone(),
+                class: *class,
+                unrequested: *unrequested,
+                reason: reason.clone(),
+            },
+            Effect::Refused { action, reason } => ServerMsg::Refused {
+                action: action.clone(),
+                reason: reason.clone(),
+            },
+            Effect::Finished {
+                utterance,
+                ok,
+                summary,
+            } => ServerMsg::Finished {
+                utterance: *utterance,
+                ok: *ok,
+                summary: summary.clone(),
+            },
+            Effect::Mark {
+                utterance,
+                mark,
+                at_ms,
+            } => ServerMsg::Mark {
+                utterance: *utterance,
+                mark: *mark,
+                at_ms: *at_ms,
+            },
+            Effect::RequestPlan { .. } | Effect::CancelPlan { .. } => return None,
+        })
+    }
 }
 
 #[cfg(test)]

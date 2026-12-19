@@ -165,6 +165,9 @@ pub struct MacHands {
     source: Option<CFRetained<CGEventSource>>,
     /// Set by whoever watches for the user's own input. Checked before every event.
     halt: Arc<AtomicBool>,
+    /// Whether the halt flag counts right now. It does in drive mode, where Ripcord and the user
+    /// would fight over one pointer. In background mode the user is expected to keep working.
+    obey_halt: bool,
 }
 
 impl MacHands {
@@ -177,6 +180,7 @@ impl MacHands {
             live,
             source,
             halt: Arc::new(AtomicBool::new(false)),
+            obey_halt: true,
         }
     }
 
@@ -220,7 +224,7 @@ impl MacHands {
     }
 
     fn halted(&self) -> bool {
-        self.halt.load(Ordering::SeqCst)
+        self.obey_halt && self.halt.load(Ordering::SeqCst)
     }
 
     fn lookup(&self, id: ElementId) -> Option<(Ax, Role)> {
@@ -625,6 +629,7 @@ impl Hands for MacHands {
         if matches!(mode, Mode::DryRun | Mode::Guide) && !action.action.is_passive() {
             return failed("hands were asked to act in a mode that never acts");
         }
+        self.obey_halt = mode == Mode::Drive;
         let result = self.run(&action.action, mode);
         // Whatever happened, the screen may have changed.
         self.live.borrow_mut().dirty = true;
