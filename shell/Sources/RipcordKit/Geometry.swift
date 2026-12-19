@@ -13,14 +13,14 @@ public struct ScreenFrame: Equatable, Sendable {
     }
 }
 
-public enum Geometry {
+public enum ScreenGeometry {
     /// The engine reports rectangles the way accessibility does: global points with the origin at
     /// the top left of the main display and y going down. This is the same rectangle inside a
     /// window that covers `screen`, measured from that window's top left, or nil when the
     /// rectangle is not on that screen at all.
-    public static func local(_ rect: Rect, on screen: ScreenFrame, mainHeight: Double) -> Rect? {
+    public static func local(_ rect: ScreenRect, on screen: ScreenFrame, mainHeight: Double) -> ScreenRect? {
         let top = mainHeight - (screen.y + screen.height)
-        let moved = Rect(x: rect.x - screen.x, y: rect.y - top, w: rect.w, h: rect.h)
+        let moved = ScreenRect(x: rect.x - screen.x, y: rect.y - top, w: rect.w, h: rect.h)
         let outside = moved.x >= screen.width || moved.y >= screen.height || moved.x + moved.w <= 0 || moved.y + moved.h <= 0
         return outside ? nil : moved
     }

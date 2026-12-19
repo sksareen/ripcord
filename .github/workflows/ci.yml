@@ -37,6 +37,32 @@ jobs:
       - name: Test
         run: cargo test --workspace
 
+  shell:
+    name: app (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        # macOS builds the whole menu bar app. Linux builds and tests the part with no screen.
+        os: [macos-latest, ubuntu-latest]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: Swatinem/rust-cache@v2
+
+      - name: Build the demo engine the app is tested against
+        run: cargo build -p ripcord-engine --example demo
+
+      - name: Build
+        working-directory: shell
+        run: swift build
+
+      - name: Test
+        working-directory: shell
+        run: swift test
+
   merge-gate:
     name: merge gate
     runs-on: ubuntu-latest

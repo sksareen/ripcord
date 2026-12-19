@@ -45,7 +45,7 @@ public enum MouseButton: String, Codable, Sendable {
     case left, right
 }
 
-public struct Rect: Codable, Equatable, Sendable {
+public struct ScreenRect: Codable, Equatable, Sendable {
     public var x, y, w, h: Double
 
     public init(x: Double, y: Double, w: Double, h: Double) {
@@ -261,9 +261,9 @@ public struct PlannedAction: Codable, Equatable, Sendable {
 public struct Seen: Codable, Equatable, Sendable {
     public var label: String
     public var role: Role
-    public var bounds: Rect
+    public var bounds: ScreenRect
 
-    public init(label: String, role: Role, bounds: Rect) {
+    public init(label: String, role: Role, bounds: ScreenRect) {
         self.label = label
         self.role = role
         self.bounds = bounds

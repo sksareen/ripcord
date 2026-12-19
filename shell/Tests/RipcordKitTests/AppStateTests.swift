@@ -42,7 +42,7 @@ final class AppStateTests: XCTestCase {
         XCTAssertEqual(firstClick.steps.map(\.status), [.running])
         XCTAssertEqual(
             firstClick.highlights,
-            [AppState.Highlight(id: 2, bounds: Rect(x: 0, y: 40, w: 300, h: 24), kind: .acting, note: nil)]
+            [AppState.Highlight(id: 2, bounds: ScreenRect(x: 0, y: 40, w: 300, h: 24), kind: .acting, note: nil)]
         )
 
         let done = try finished(2, in: frames)
@@ -68,7 +68,7 @@ final class AppStateTests: XCTestCase {
         )
         XCTAssertEqual(
             asking.highlights,
-            [AppState.Highlight(id: 11, bounds: Rect(x: 0, y: 330, w: 80, h: 24), kind: .question, note: nil)]
+            [AppState.Highlight(id: 11, bounds: ScreenRect(x: 0, y: 330, w: 80, h: 24), kind: .question, note: nil)]
         )
         XCTAssertEqual(asking.steps.last?.text, "Type “Noon works.”")
         XCTAssertEqual(asking.steps.last?.status, .done, "nothing is running while the card is up")
@@ -107,7 +107,7 @@ final class AppStateTests: XCTestCase {
         XCTAssertEqual(shown.mode, .guide)
         XCTAssertEqual(shown.highlights.map(\.kind), [.note, .note])
         XCTAssertEqual(shown.highlights.map(\.note), ["Select the message first", "Then click Archive"])
-        XCTAssertEqual(shown.highlights.last?.bounds, Rect(x: 320, y: 40, w: 80, h: 24))
+        XCTAssertEqual(shown.highlights.last?.bounds, ScreenRect(x: 320, y: 40, w: 80, h: 24))
         XCTAssertEqual(shown.outcome, AppState.Outcome(ok: true, summary: "Shown"))
 
         var dismissed = shown
@@ -148,7 +148,7 @@ final class AppStateTests: XCTestCase {
         XCTAssertEqual(Wording.keys("shift+ctrl+alt+cmd+f5"), "⌃⌥⇧⌘F5")
         XCTAssertEqual(Wording.keys("enter"), "↩")
         XCTAssertEqual(Wording.role(.other("AXPopUpButton")), "popupbutton")
-        let field = Seen(label: "", role: .secureTextField, bounds: Rect(x: 0, y: 0, w: 1, h: 1))
+        let field = Seen(label: "", role: .secureTextField, bounds: ScreenRect(x: 0, y: 0, w: 1, h: 1))
         XCTAssertEqual(
             Wording.action(.click(target: .element(id: 1, fingerprint: 2), button: .left, count: 2), seen: field),
             "Double-click an unlabeled password field"
@@ -161,19 +161,19 @@ final class AppStateTests: XCTestCase {
         // A 1440x900 main display with a 1920x1080 display to its right, tops aligned.
         let main = ScreenFrame(x: 0, y: 0, width: 1440, height: 900)
         let side = ScreenFrame(x: 1440, y: -180, width: 1920, height: 1080)
-        let onMain = Rect(x: 100, y: 50, w: 80, h: 24)
-        XCTAssertEqual(Geometry.local(onMain, on: main, mainHeight: 900), onMain)
-        XCTAssertNil(Geometry.local(onMain, on: side, mainHeight: 900))
+        let onMain = ScreenRect(x: 100, y: 50, w: 80, h: 24)
+        XCTAssertEqual(ScreenGeometry.local(onMain, on: main, mainHeight: 900), onMain)
+        XCTAssertNil(ScreenGeometry.local(onMain, on: side, mainHeight: 900))
 
-        let onSide = Rect(x: 1500, y: 1000, w: 80, h: 24)
-        XCTAssertNil(Geometry.local(onSide, on: main, mainHeight: 900))
-        XCTAssertEqual(Geometry.local(onSide, on: side, mainHeight: 900), Rect(x: 60, y: 1000, w: 80, h: 24))
+        let onSide = ScreenRect(x: 1500, y: 1000, w: 80, h: 24)
+        XCTAssertNil(ScreenGeometry.local(onSide, on: main, mainHeight: 900))
+        XCTAssertEqual(ScreenGeometry.local(onSide, on: side, mainHeight: 900), ScreenRect(x: 60, y: 1000, w: 80, h: 24))
 
         // A display above the main one has negative y in the engine's coordinates.
         let above = ScreenFrame(x: 0, y: 900, width: 1440, height: 900)
         XCTAssertEqual(
-            Geometry.local(Rect(x: 10, y: -890, w: 5, h: 5), on: above, mainHeight: 900),
-            Rect(x: 10, y: 10, w: 5, h: 5)
+            ScreenGeometry.local(ScreenRect(x: 10, y: -890, w: 5, h: 5), on: above, mainHeight: 900),
+            ScreenRect(x: 10, y: 10, w: 5, h: 5)
         )
     }
 
@@ -191,5 +191,20 @@ final class AppStateTests: XCTestCase {
         let found = EngineLocator.find(environment: [:], appExecutable: app, home: home) { $0.hasPrefix("/opt/") }
         XCTAssertEqual(found?.path, "/opt/homebrew/bin/ripcord")
         XCTAssertNil(EngineLocator.find(environment: [:], appExecutable: nil, home: home) { _ in false })
+    }
+
+    func testHowTheEngineIsStartedAndWhatIsSaidWhenItStops() {
+        XCTAssertEqual(EngineLaunch.arguments(mode: .dryRun, model: nil), ["serve", "--mode", "dry_run"])
+        XCTAssertEqual(EngineLaunch.arguments(mode: .guide, model: "  "), ["serve", "--mode", "guide"])
+        XCTAssertEqual(
+            EngineLaunch.arguments(mode: .drive, model: "ollama:qwen3"),
+            ["serve", "--mode", "drive", "--model", "ollama:qwen3"]
+        )
+        XCTAssertEqual(
+            EngineLaunch.explain(status: 1, stderr: "warming up\nripcord: this needs the Accessibility permission\n"),
+            "This needs the Accessibility permission"
+        )
+        XCTAssertEqual(EngineLaunch.explain(status: 0, stderr: ""), "The engine stopped.")
+        XCTAssertEqual(EngineLaunch.explain(status: 9, stderr: " \n"), "The engine stopped unexpectedly (status 9).")
     }
 }

@@ -43,7 +43,7 @@ public struct AppState: Equatable, Sendable {
         }
 
         public var id: UInt64
-        public var bounds: Rect
+        public var bounds: ScreenRect
         public var kind: Kind
         public var note: String?
     }
