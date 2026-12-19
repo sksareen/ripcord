@@ -1,0 +1,29 @@
+{
+  "": {
+    "swift-dependencies": "/home/user/ripcord/shell/.build/x86_64-unknown-linux-gnu/debug/RipcordKitTests.build/master.swiftdeps"
+  },
+  "/home/user/ripcord/shell/Tests/RipcordKitTests/AppStateTests.swift": {
+    "dependencies": "/home/user/ripcord/shell/.build/x86_64-unknown-linux-gnu/debug/RipcordKitTests.build/AppStateTests.d",
+    "object": "/home/user/ripcord/shell/.build/x86_64-unknown-linux-gnu/debug/RipcordKitTests.build/AppStateTests.swift.o",
+    "swiftmodule": "/home/user/ripcord/shell/.build/x86_64-unknown-linux-gnu/debug/RipcordKitTests.build/AppStateTests~partial.swiftmodule",
+    "swift-dependencies": "/home/user/ripcord/shell/.build/x86_64-unknown-linux-gnu/debug/RipcordKitTests.build/AppStateTests.swiftdeps"
+  },
+  "/home/user/ripcord/shell/Tests/RipcordKitTests/EngineClientTests.swift": {
+    "dependencies": "/home/user/ripcord/shell/.build/x86_64-unknown-linux-gnu/debug/RipcordKitTests.build/EngineClientTests.d",
+    "object": "/home/user/ripcord/shell/.build/x86_64-unknown-linux-gnu/debug/RipcordKitTests.build/EngineClientTests.swift.o",
+    "swiftmodule": "/home/user/ripcord/shell/.build/x86_64-unknown-linux-gnu/debug/RipcordKitTests.build/EngineClientTests~partial.swiftmodule",
+    "swift-dependencies": "/home/user/ripcord/shell/.build/x86_64-unknown-linux-gnu/debug/RipcordKitTests.build/EngineClientTests.swiftdeps"
+  },
+  "/home/user/ripcord/shell/Tests/RipcordKitTests/Golden.swift": {
+    "dependencies": "/home/user/ripcord/shell/.build/x86_64-unknown-linux-gnu/debug/RipcordKitTests.build/Golden.d",
+    "object": "/home/user/ripcord/shell/.build/x86_64-unknown-linux-gnu/debug/RipcordKitTests.build/Golden.swift.o",
+    "swiftmodule": "/home/user/ripcord/shell/.build/x86_64-unknown-linux-gnu/debug/RipcordKitTests.build/Golden~partial.swiftmodule",
+    "swift-dependencies": "/home/user/ripcord/shell/.build/x86_64-unknown-linux-gnu/debug/RipcordKitTests.build/Golden.swiftdeps"
+  },
+  "/home/user/ripcord/shell/Tests/RipcordKitTests/ProtocolTests.swift": {
+    "dependencies": "/home/user/ripcord/shell/.build/x86_64-unknown-linux-gnu/debug/RipcordKitTests.build/ProtocolTests.d",
+    "object": "/home/user/ripcord/shell/.build/x86_64-unknown-linux-gnu/debug/RipcordKitTests.build/ProtocolTests.swift.o",
+    "swiftmodule": "/home/user/ripcord/shell/.build/x86_64-unknown-linux-gnu/debug/RipcordKitTests.build/ProtocolTests~partial.swiftmodule",
+    "swift-dependencies": "/home/user/ripcord/shell/.build/x86_64-unknown-linux-gnu/debug/RipcordKitTests.build/ProtocolTests.swiftdeps"
+  }
+}

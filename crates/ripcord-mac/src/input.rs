@@ -200,7 +200,13 @@ impl MacHands {
     /// newest snapshot. For checking that an action had its effect.
     pub fn flag(&self, id: ElementId, attribute: &'static str) -> Option<bool> {
         let (el, _) = self.lookup(id)?;
-        cf::attr(&el, &cf::name(attribute)).and_then(|v| cf::boolean(&v))
+        // Some attributes, selection above all, live on the item that contains the element.
+        cf::attr(&el, &cf::name(attribute))
+            .or_else(|| {
+                let parent = cf::attr(&el, &cf::name("AXParent")).and_then(cf::element)?;
+                cf::attr(&parent, &cf::name(attribute))
+            })
+            .and_then(|v| cf::boolean(&v))
     }
 
     /// How far the scroll area around the focused element is scrolled, from 0 (top) to 1.
@@ -445,6 +451,17 @@ impl MacHands {
         }
         let yes: &CFType = CFBoolean::new(true).as_ref();
         match role {
+            // A name under an icon (Finder's icon view): clicking it selects the item it names.
+            Role::TextField
+                if cf::attr(&el, &cf::name("AXParent"))
+                    .and_then(cf::element)
+                    .is_some_and(|parent| {
+                        Self::settable(&parent, "AXSelected")
+                            && Self::set(&parent, "AXSelected", yes) == AXError::Success
+                    }) =>
+            {
+                Ok(())
+            }
             Role::TextField | Role::SecureTextField => match Self::set(&el, "AXFocused", yes) {
                 AXError::Success => Ok(()),
                 e => Err(format!(
