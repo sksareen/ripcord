@@ -469,7 +469,7 @@ fn watch(args: &[String]) -> Result<(), String> {
         let delay = event.delay.unwrap_or_default();
         worst = worst.max(delay);
         // Mouse moves arrive by the hundred. Show the first few and then every fiftieth.
-        if count <= 5 || count % 50 == 0 || event.kind != ripcord_mac::watch::InputKind::MouseMove {
+        if count <= 5 || count.is_multiple_of(50) || event.kind != ripcord_mac::watch::InputKind::MouseMove {
             println!("  {:?}  seen {} after it happened", event.kind, ms(delay));
         }
     }
