@@ -37,6 +37,19 @@ pub struct Limits {
     pub app_timeout: Duration,
 }
 
+impl Limits {
+    /// For a one-off look where a complete answer matters more than a fast one: a command line
+    /// tool, or the first look at an app the process has not talked to yet.
+    pub fn patient() -> Self {
+        Self {
+            max_visited: 20_000,
+            max_elements: 5_000,
+            time_budget: Duration::from_millis(1500),
+            ..Self::default()
+        }
+    }
+}
+
 impl Default for Limits {
     fn default() -> Self {
         Self {
@@ -59,6 +72,9 @@ pub struct Report {
     pub visited: usize,
     pub kept: usize,
     pub elapsed: Duration,
+    /// Part of `elapsed` spent asking the app which window to read. The time budget covers the
+    /// walk that follows, not this.
+    pub window_lookup: Duration,
     /// Why the walk stopped early, if it did.
     pub truncated: Option<String>,
     /// Kept elements by role.
@@ -315,12 +331,20 @@ impl MacEyes {
                     .or_else(|| {
                         cf::attr(&root, &self.names.windows).and_then(|w| cf::elements(&w).into_iter().next())
                     });
+                if std::env::var_os("RIPCORD_TRACE").is_some() {
+                    eprintln!(
+                        "trace: window lookup took {:?}, found {}",
+                        started.elapsed(),
+                        window.is_some()
+                    );
+                }
+                report.window_lookup = started.elapsed();
                 match window {
                     Some(window) => {
                         window_frame = self.walk(
                             window,
                             &app.bundle_id,
-                            started,
+                            Instant::now(),
                             &mut report,
                             &mut elements,
                             &mut live,

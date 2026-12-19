@@ -34,6 +34,8 @@ pub struct PhysicalInput {
     /// Time from the event's own timestamp to the callback. `None` when the event carried no
     /// usable timestamp.
     pub delay: Option<Duration>,
+    /// When the halt flags were raised, which is the moment the hands stop posting input.
+    pub halted_at: Instant,
 }
 
 struct Context {
@@ -90,9 +92,15 @@ unsafe extern "C-unwind" fn on_event(
     for flag in &ctx.halt {
         flag.store(true, Ordering::SeqCst);
     }
+    let halted_at = Instant::now();
     let stamp = CGEvent::timestamp(Some(ev));
     let delay = (stamp != 0 && stamp <= now).then(|| Duration::from_nanos(now - stamp));
-    let _ = ctx.tx.send(PhysicalInput { kind, seen_at, delay });
+    let _ = ctx.tx.send(PhysicalInput {
+        kind,
+        seen_at,
+        delay,
+        halted_at,
+    });
     event.as_ptr()
 }
 
@@ -125,6 +133,7 @@ impl Watcher {
         let thread = std::thread::Builder::new()
             .name("ripcord-watch".into())
             .spawn(move || {
+                crate::interactive_thread();
                 let ctx: *mut Context = Box::into_raw(Box::new(Context {
                     tx,
                     seen: seen_in,

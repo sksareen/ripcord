@@ -1,0 +1,47 @@
+{
+  "": {
+    "swift-dependencies": "/home/user/ripcord/shell/.build/x86_64-unknown-linux-gnu/debug/Ripcord.build/master.swiftdeps"
+  },
+  "/home/user/ripcord/shell/Sources/Ripcord/AppDelegate.swift": {
+    "dependencies": "/home/user/ripcord/shell/.build/x86_64-unknown-linux-gnu/debug/Ripcord.build/AppDelegate.d",
+    "object": "/home/user/ripcord/shell/.build/x86_64-unknown-linux-gnu/debug/Ripcord.build/AppDelegate.swift.o",
+    "swiftmodule": "/home/user/ripcord/shell/.build/x86_64-unknown-linux-gnu/debug/Ripcord.build/AppDelegate~partial.swiftmodule",
+    "swift-dependencies": "/home/user/ripcord/shell/.build/x86_64-unknown-linux-gnu/debug/Ripcord.build/AppDelegate.swiftdeps"
+  },
+  "/home/user/ripcord/shell/Sources/Ripcord/AppModel.swift": {
+    "dependencies": "/home/user/ripcord/shell/.build/x86_64-unknown-linux-gnu/debug/Ripcord.build/AppModel.d",
+    "object": "/home/user/ripcord/shell/.build/x86_64-unknown-linux-gnu/debug/Ripcord.build/AppModel.swift.o",
+    "swiftmodule": "/home/user/ripcord/shell/.build/x86_64-unknown-linux-gnu/debug/Ripcord.build/AppModel~partial.swiftmodule",
+    "swift-dependencies": "/home/user/ripcord/shell/.build/x86_64-unknown-linux-gnu/debug/Ripcord.build/AppModel.swiftdeps"
+  },
+  "/home/user/ripcord/shell/Sources/Ripcord/HotKey.swift": {
+    "dependencies": "/home/user/ripcord/shell/.build/x86_64-unknown-linux-gnu/debug/Ripcord.build/HotKey.d",
+    "object": "/home/user/ripcord/shell/.build/x86_64-unknown-linux-gnu/debug/Ripcord.build/HotKey.swift.o",
+    "swiftmodule": "/home/user/ripcord/shell/.build/x86_64-unknown-linux-gnu/debug/Ripcord.build/HotKey~partial.swiftmodule",
+    "swift-dependencies": "/home/user/ripcord/shell/.build/x86_64-unknown-linux-gnu/debug/Ripcord.build/HotKey.swiftdeps"
+  },
+  "/home/user/ripcord/shell/Sources/Ripcord/Overlay.swift": {
+    "dependencies": "/home/user/ripcord/shell/.build/x86_64-unknown-linux-gnu/debug/Ripcord.build/Overlay.d",
+    "object": "/home/user/ripcord/shell/.build/x86_64-unknown-linux-gnu/debug/Ripcord.build/Overlay.swift.o",
+    "swiftmodule": "/home/user/ripcord/shell/.build/x86_64-unknown-linux-gnu/debug/Ripcord.build/Overlay~partial.swiftmodule",
+    "swift-dependencies": "/home/user/ripcord/shell/.build/x86_64-unknown-linux-gnu/debug/Ripcord.build/Overlay.swiftdeps"
+  },
+  "/home/user/ripcord/shell/Sources/Ripcord/PaletteController.swift": {
+    "dependencies": "/home/user/ripcord/shell/.build/x86_64-unknown-linux-gnu/debug/Ripcord.build/PaletteController.d",
+    "object": "/home/user/ripcord/shell/.build/x86_64-unknown-linux-gnu/debug/Ripcord.build/PaletteController.swift.o",
+    "swiftmodule": "/home/user/ripcord/shell/.build/x86_64-unknown-linux-gnu/debug/Ripcord.build/PaletteController~partial.swiftmodule",
+    "swift-dependencies": "/home/user/ripcord/shell/.build/x86_64-unknown-linux-gnu/debug/Ripcord.build/PaletteController.swiftdeps"
+  },
+  "/home/user/ripcord/shell/Sources/Ripcord/PaletteView.swift": {
+    "dependencies": "/home/user/ripcord/shell/.build/x86_64-unknown-linux-gnu/debug/Ripcord.build/PaletteView.d",
+    "object": "/home/user/ripcord/shell/.build/x86_64-unknown-linux-gnu/debug/Ripcord.build/PaletteView.swift.o",
+    "swiftmodule": "/home/user/ripcord/shell/.build/x86_64-unknown-linux-gnu/debug/Ripcord.build/PaletteView~partial.swiftmodule",
+    "swift-dependencies": "/home/user/ripcord/shell/.build/x86_64-unknown-linux-gnu/debug/Ripcord.build/PaletteView.swiftdeps"
+  },
+  "/home/user/ripcord/shell/Sources/Ripcord/main.swift": {
+    "dependencies": "/home/user/ripcord/shell/.build/x86_64-unknown-linux-gnu/debug/Ripcord.build/main.d",
+    "object": "/home/user/ripcord/shell/.build/x86_64-unknown-linux-gnu/debug/Ripcord.build/main.swift.o",
+    "swiftmodule": "/home/user/ripcord/shell/.build/x86_64-unknown-linux-gnu/debug/Ripcord.build/main~partial.swiftmodule",
+    "swift-dependencies": "/home/user/ripcord/shell/.build/x86_64-unknown-linux-gnu/debug/Ripcord.build/main.swiftdeps"
+  }
+}
