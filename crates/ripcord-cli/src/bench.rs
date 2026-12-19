@@ -733,7 +733,7 @@ fn finder_actions(
     };
     let id = item.id;
     let hands_view: *const MacHands = &acts.hands;
-    let what = format!("select {file} ({})", crate::mac::role_word(&item.role));
+    let what = format!("select {file} ({})", crate::words::role_word(&item.role));
     acts.check("Finder", &what, click(&item), mode, || {
         // SAFETY: as above, the hands are idle while the effect is being checked.
         unsafe { &*hands_view }.flag(id, "AXSelected") == Some(true)
