@@ -10,6 +10,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private var palette: PaletteController!
     private var overlay: OverlayController!
     private var hotKey: HotKey?
+    private var micHotKey: HotKey?
     private var watching: Set<AnyCancellable> = []
 
     func applicationDidFinishLaunching(_ notification: Notification) {
@@ -25,9 +26,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             self?.palette.toggle()
         }
 
+        // Control-Option-M opens and closes the microphone.
+        micHotKey = HotKey(keyCode: kVK_ANSI_M, modifiers: controlKey | optionKey, id: 2) { [weak self] in
+            self?.model.toggleListening()
+        }
+
         model.objectWillChange
             .receive(on: DispatchQueue.main)
-            .sink { [weak self] in self?.showStatus() }
+            .sink { [weak self] _ in self?.showStatus() }
             .store(in: &watching)
         showStatus()
         model.start()
@@ -47,6 +53,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             symbol = "questionmark.circle.fill"
         } else if state.phase == .frozen {
             symbol = "pause.circle"
+        } else if state.listening {
+            symbol = "mic.fill"
         } else if state.isBusy {
             symbol = "cursorarrow.motionlines"
         } else {
@@ -76,6 +84,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
         let ask = item(hotKey == nil ? "Ask Ripcord…" : "Ask Ripcord…  ⌃⌥Space", #selector(askRipcord))
         menu.addItem(ask)
+        let talk = state.listening ? "Stop listening" : "Talk to Ripcord"
+        menu.addItem(item(micHotKey == nil ? talk : "\(talk)  ⌃⌥M", #selector(toggleListening)))
         if state.isBusy {
             menu.addItem(item("Stop", #selector(stop)))
         }
@@ -106,6 +116,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     @objc private func askRipcord() {
         palette.ask()
+    }
+
+    @objc private func toggleListening() {
+        model.toggleListening()
     }
 
     @objc private func stop() {

@@ -4,10 +4,11 @@ use ripcord_brain::model::fake::{whole, Chunk, ScriptedModel};
 use ripcord_brain::{BrainConfig, ChatRequest, Ladder, StreamingPlanner};
 use ripcord_core::protocol::{ClientMsg, ServerMsg};
 use ripcord_core::*;
-use ripcord_engine::{serve, Engine, NoTouch, Touch};
+use ripcord_engine::{serve, Ears, Engine, NoTouch, Speech, Touch};
 use ripcord_fakes::{DesktopEyes, DesktopHands, FakeClock, FakeDesktop, Scenario};
 use serde_json::{json, Value};
-use std::cell::RefCell;
+use std::cell::{Cell, RefCell};
+use std::collections::VecDeque;
 use std::io::{BufRead, BufReader, Write};
 use std::rc::Rc;
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
@@ -78,7 +79,10 @@ fn brief(messages: &[ServerMsg]) -> Vec<String> {
             Some(match m {
                 ServerMsg::Welcome { mode, .. } => format!("welcome {mode:?}"),
                 ServerMsg::Phase { phase } => format!("phase {phase:?}"),
-                ServerMsg::Transcript { text, .. } => format!("transcript {text}"),
+                ServerMsg::Transcript { text, is_final, .. } => {
+                    format!("transcript {text}{}", if *is_final { "" } else { "…" })
+                }
+                ServerMsg::Listening { on } => format!("listening {on}"),
                 ServerMsg::Acting { action, .. } => format!("acting {}", verb(&action.action)),
                 ServerMsg::Annotate { action, .. } => format!("annotate {}", verb(&action.action)),
                 ServerMsg::ConfirmRequest {
@@ -123,7 +127,6 @@ fn a_client_must_say_hello_in_a_version_the_engine_speaks() {
         brief(&engine.handle_line(r#"{"v":1,"type":"text","text":"  "}"#)),
         ["error there is nothing to do: the text is empty"]
     );
-    assert!(brief(&engine.handle_line(r#"{"v":1,"type":"listen","on":true}"#))[0].starts_with("error voice"));
 }
 
 #[test]
@@ -493,7 +496,7 @@ fn answering_a_confirmation_by_hand_does_not_freeze() {
         // The pointer travels to the Allow button, and the click is passed on.
         hand.store(true, Ordering::SeqCst);
         writeln!(client_out, "{}", json!({"v": 1, "type": "listen", "on": false})).unwrap();
-        read_until(&mut lines, &mut got, |m| m["type"] == "error");
+        read_until(&mut lines, &mut got, |m| m["type"] == "listening");
         writeln!(
             client_out,
             "{}",
@@ -525,4 +528,146 @@ fn answering_a_confirmation_by_hand_does_not_freeze() {
     assert!(desktop.sent().len() == 1);
     // Once for the typed request, once for the click on Allow.
     assert_eq!(settled.load(Ordering::SeqCst), 2);
+}
+
+/// A microphone that hears what the test tells it to, one piece per poll while it is on.
+#[derive(Clone, Default)]
+struct ScriptedEars {
+    on: Rc<Cell<bool>>,
+    heard: Rc<RefCell<VecDeque<Speech>>>,
+}
+
+impl ScriptedEars {
+    fn hear(&self, utterance: u64, text: &str, is_final: bool) {
+        self.heard.borrow_mut().push_back(Speech::Words {
+            utterance,
+            text: text.into(),
+            is_final,
+        });
+    }
+}
+
+impl Ears for ScriptedEars {
+    fn listen(&mut self, on: bool) -> Result<(), String> {
+        self.on.set(on);
+        Ok(())
+    }
+
+    fn is_on(&self) -> bool {
+        self.on.get()
+    }
+
+    fn poll(&mut self) -> Vec<Speech> {
+        self.heard.borrow_mut().pop_front().into_iter().collect()
+    }
+}
+
+fn listen(engine: &mut TestEngine, on: bool) -> Vec<ServerMsg> {
+    let mut out = engine.handle(ClientMsg::Listen { on });
+    settle(engine, &mut out);
+    out
+}
+
+#[test]
+fn an_engine_without_a_microphone_says_so() {
+    let (mut engine, _, _) = engine(Mode::Drive, no_model());
+    hello(&mut engine);
+    assert_eq!(
+        brief(&listen(&mut engine, true)),
+        ["listening false", "error this engine was built without voice"]
+    );
+    assert!(!engine.wants_tick());
+}
+
+#[test]
+fn spoken_words_arrive_as_drafts_and_the_final_ones_are_acted_on() {
+    let ears = ScriptedEars::default();
+    let (engine, desktop, _) = engine(Mode::Drive, no_model());
+    let mut engine = engine.with_ears(ears.clone());
+    hello(&mut engine);
+    // A typed request first, so the two ways of numbering utterances have to be kept apart.
+    say(&mut engine, "scroll up");
+
+    ears.hear(1, "scroll", false);
+    ears.hear(1, "scroll down", false);
+    ears.hear(1, "scroll down", true);
+    let out = listen(&mut engine, true);
+    assert_eq!(
+        brief(&out),
+        [
+            "listening true",
+            "transcript scroll…",
+            "phase Listening",
+            "transcript scroll down…",
+            "transcript scroll down",
+            "phase Planning",
+            "acting scroll",
+            "phase Acting",
+            "phase Planning",
+            "finished true ",
+            "phase Idle",
+        ]
+    );
+    let spoken: Vec<u64> = out
+        .iter()
+        .filter_map(|m| match m {
+            ServerMsg::Transcript { utterance, .. } => Some(utterance.0),
+            _ => None,
+        })
+        .collect();
+    assert_eq!(spoken, [2, 2, 2], "one utterance, and not the typed one's number");
+    assert_eq!(desktop.performed(), 2);
+
+    assert!(engine.wants_tick(), "an open microphone is worth looking in on");
+    assert_eq!(brief(&listen(&mut engine, false)), ["listening false"]);
+    assert!(!engine.wants_tick());
+}
+
+#[test]
+fn noise_is_forgotten_and_a_lost_microphone_is_reported() {
+    let ears = ScriptedEars::default();
+    let (engine, desktop, _) = engine(Mode::Drive, no_model());
+    let mut engine = engine.with_ears(ears.clone());
+    hello(&mut engine);
+
+    ears.hear(7, "scroll", false);
+    ears.heard
+        .borrow_mut()
+        .push_back(Speech::Nothing { utterance: 7 });
+    ears.heard
+        .borrow_mut()
+        .push_back(Speech::Lost("the microphone was unplugged".into()));
+    assert_eq!(
+        brief(&listen(&mut engine, true)),
+        [
+            "listening true",
+            "transcript scroll…",
+            "phase Listening",
+            "phase Idle",
+            "listening false",
+            "error the microphone was unplugged",
+        ]
+    );
+    assert_eq!(desktop.performed(), 0);
+}
+
+#[test]
+fn stop_is_obeyed_the_moment_it_is_heard() {
+    let ears = ScriptedEars::default();
+    let (engine, desktop, _) = engine(Mode::Drive, stuck());
+    let mut engine = engine.with_ears(ears.clone());
+    hello(&mut engine);
+    listen(&mut engine, true);
+    let mut out = engine.handle(ClientMsg::Text {
+        text: "archive the first message".into(),
+    });
+    out.extend(engine.tick());
+    assert!(engine.is_busy());
+
+    // Still a draft: the pipeline has not decided the user finished speaking.
+    ears.hear(1, "stop", false);
+    let told = brief(&engine.tick());
+    assert_eq!(told, ["finished false stopped", "phase Idle"]);
+    assert!(!engine.is_busy());
+    assert_eq!(desktop.performed(), 0);
 }

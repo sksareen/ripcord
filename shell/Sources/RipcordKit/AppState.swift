@@ -59,6 +59,10 @@ public struct AppState: Equatable, Sendable {
     /// The request being worked on, or the last one.
     public var utterance: UInt64?
     public var request: String = ""
+    /// `request` is what has been heard so far, and the user may still be speaking.
+    public var requestIsDraft = false
+    /// The microphone is open.
+    public var listening = false
     public var steps: [Step] = []
     public var confirmation: Confirmation?
     public var highlights: [Highlight] = []
@@ -90,11 +94,12 @@ public struct AppState: Equatable, Sendable {
             if phase != .acting {
                 finishRunningSteps()
             }
-        case .transcript(let utterance, let text, _):
+        case .transcript(let utterance, let text, let isFinal):
             if self.utterance != utterance {
                 startRequest(utterance)
             }
             request = text
+            requestIsDraft = !isFinal
         case .acting(let action, let seen):
             startRequestIfNew(action.utterance)
             finishRunningSteps()
@@ -156,6 +161,8 @@ public struct AppState: Equatable, Sendable {
             default:
                 break
             }
+        case .listening(let on):
+            listening = on
         case .error(let message):
             error = message
         case .unknown:
@@ -166,6 +173,7 @@ public struct AppState: Equatable, Sendable {
     /// The engine process has gone, or never started.
     public mutating func engineLost(_ why: String) {
         connection = .failed(why)
+        listening = false
         phase = .idle
         confirmation = nil
         highlights.removeAll()
@@ -186,6 +194,7 @@ public struct AppState: Equatable, Sendable {
     private mutating func startRequest(_ utterance: UInt64) {
         self.utterance = utterance
         request = ""
+        requestIsDraft = false
         steps = []
         confirmation = nil
         highlights = []

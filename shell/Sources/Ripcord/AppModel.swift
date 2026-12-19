@@ -63,6 +63,11 @@ final class AppModel: ObservableObject {
         switch event {
         case .message(let message):
             state.apply(message)
+            // One press of the microphone is one request. It closes when the request ends, so
+            // the microphone is never left open behind the user's back.
+            if case .finished = message, state.listening {
+                send(.listen(on: false))
+            }
         case .unreadable(let line, let why):
             NSLog("Ripcord: could not read a line from the engine (%@): %@", why, line)
         case .exited(let status, let stderr):
@@ -100,6 +105,15 @@ final class AppModel: ObservableObject {
 
     func stop() {
         send(.stop)
+    }
+
+    /// Open or close the microphone.
+    func toggleListening() {
+        if !state.listening {
+            // Speaking needs no keyboard: leave it with the window the user is in.
+            asking = false
+        }
+        send(.listen(on: !state.listening))
     }
 
     func resume() {

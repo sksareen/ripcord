@@ -112,7 +112,7 @@ final class PaletteController {
         }
         let state = model.state
         // A question or a problem must be seen even if the palette was put away.
-        let needsEyes = state.confirmation != nil || state.isBusy
+        let needsEyes = state.confirmation != nil || state.isBusy || state.listening
         if needsEyes && !panel.isVisible {
             panel.orderFrontRegardless()
         }
@@ -120,10 +120,10 @@ final class PaletteController {
             place()
         }
         hideLater?.cancel()
-        if panel.isVisible, !model.asking, !state.isBusy, let outcome = state.outcome {
+        if panel.isVisible, !model.asking, !state.isBusy, !state.listening, let outcome = state.outcome {
             // The result stays long enough to read, longer when it is not what was asked for.
             let later = DispatchWorkItem { [weak self] in
-                guard let self, !self.model.asking, !self.model.state.isBusy else { return }
+                guard let self, !self.model.asking, !self.model.state.isBusy, !self.model.state.listening else { return }
                 self.hide()
             }
             hideLater = later

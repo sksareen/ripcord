@@ -22,7 +22,7 @@ use std::sync::Arc;
 use std::time::{Duration, Instant};
 
 const HELP: &str = "\
-ripcord: control your Mac by text (voice comes next)
+ripcord: control your Mac by text or voice
 
   ripcord doctor                       Check permissions and say what is missing
   ripcord snapshot [--json] [--app ID] What Ripcord can see in the front window
@@ -33,7 +33,9 @@ ripcord: control your Mac by text (voice comes next)
                                        Modes: dry-run (default), guide, background, drive
   ripcord serve [--mode M] [--model NAME]
                                        Run as the engine for an app: JSON messages, one per line,
-                                       on standard input and output (see docs/protocol.md)
+                                       on standard input and output (see docs/protocol.md).
+                                       Built with --features voice, it also listens when asked:
+                                       speech is recognized on this Mac and never leaves it
   ripcord watch [--seconds N]          Show your own mouse and keyboard events as Ripcord sees them
   ripcord bench-senses [--out FILE]    Measure this Mac and write metrics/senses-mac.json
 
@@ -371,7 +373,10 @@ fn serve(args: &[String]) -> Result<(), String> {
             StreamingPlanner::new(chosen.model, BrainConfig::default()),
         );
     }
-    let mut engine = Engine::new(mode, policy, eyes, hands, planner, WallClock(Instant::now()));
+    let engine = Engine::new(mode, policy, eyes, hands, planner, WallClock(Instant::now()));
+    #[cfg(feature = "voice")]
+    let engine = engine.with_ears(crate::voice::microphone());
+    let mut engine = engine;
     ripcord_engine::serve(
         &mut engine,
         BufReader::new(std::io::stdin()),

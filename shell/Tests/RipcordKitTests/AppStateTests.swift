@@ -118,7 +118,30 @@ final class AppStateTests: XCTestCase {
         XCTAssertEqual(last.mode, .drive)
         XCTAssertEqual(last.phase, .idle)
         XCTAssertFalse(last.isBusy)
-        XCTAssertEqual(last.error, "voice is not connected to this engine yet")
+        XCTAssertEqual(last.error?.hasPrefix("could not read that message"), true)
+        XCTAssertFalse(last.listening)
+    }
+
+    func testSpokenWordsShowAsTheyAreHeard() throws {
+        let frames = try replay()
+        let drafts = frames.filter { $0.state.utterance == 8 && $0.state.requestIsDraft }.map(\.state)
+        XCTAssertEqual(
+            Set(drafts.map(\.request)),
+            ["archive", "archive the", "archive the first", "archive the first message"]
+        )
+        XCTAssertTrue(drafts.allSatisfy { $0.listening && $0.steps.isEmpty })
+        XCTAssertEqual(drafts.last?.phase, .listening)
+
+        let done = try finished(8, in: frames)
+        XCTAssertEqual(done.request, "archive the first message")
+        XCTAssertFalse(done.requestIsDraft)
+        XCTAssertTrue(done.listening, "the microphone stays open until the app closes it")
+        XCTAssertEqual(done.steps.map(\.text), ["Click “Bob: Invoice 1042” row", "Click “Archive” button"])
+        XCTAssertEqual(done.outcome?.ok, true)
+
+        var lost = done
+        lost.engineLost("gone")
+        XCTAssertFalse(lost.listening)
     }
 
     func testTakingOverAndLosingTheEngine() {
@@ -184,13 +207,49 @@ final class AppStateTests: XCTestCase {
         XCTAssertEqual(
             places.map(\.path),
             [
-                "/tmp/dev/ripcord", "/Applications/Ripcord.app/Contents/MacOS/ripcord", "/Users/someone/.cargo/bin/ripcord",
+                "/tmp/dev/ripcord", "/Applications/Ripcord.app/Contents/MacOS/ripcord-engine",
+                "/Applications/Ripcord.app/Contents/MacOS/ripcord", "/Users/someone/.cargo/bin/ripcord",
                 "/opt/homebrew/bin/ripcord", "/usr/local/bin/ripcord",
             ]
         )
         let found = EngineLocator.find(environment: [:], appExecutable: app, home: home) { $0.hasPrefix("/opt/") }
         XCTAssertEqual(found?.path, "/opt/homebrew/bin/ripcord")
         XCTAssertNil(EngineLocator.find(environment: [:], appExecutable: nil, home: home) { _ in false })
+    }
+
+    func testTheAppNeverPicksItselfAsTheEngine() throws {
+        // Most Macs use a disk that ignores case, so "ripcord" beside the app is the app itself.
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let app = folder.appendingPathComponent("Ripcord")
+        try Data("#!/bin/sh\n".utf8).write(to: app)
+        try FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: app.path)
+        let home = URL(fileURLWithPath: "/Users/someone")
+
+        XCTAssertTrue(EngineLocator.sameFile(app, app))
+        XCTAssertFalse(EngineLocator.sameFile(app, folder.appendingPathComponent("missing")))
+
+        // The test runs on disks of both kinds, so it brings its own that ignores case.
+        let ignoringCase: (URL, URL) -> Bool = { $0.path.lowercased() == $1.path.lowercased() }
+        let found = EngineLocator.find(
+            environment: [:],
+            appExecutable: app,
+            home: home,
+            isSameFile: ignoringCase
+        ) {
+            $0 == folder.appendingPathComponent("ripcord").path || $0.hasPrefix("/opt/")
+        }
+        XCTAssertEqual(found?.path, "/opt/homebrew/bin/ripcord")
+
+        // An engine shipped beside the app under its own name is found on any disk.
+        let shipped = EngineLocator.find(
+            environment: [:],
+            appExecutable: app,
+            home: home,
+            isSameFile: ignoringCase
+        ) { $0.hasSuffix("/ripcord-engine") || $0.hasSuffix("/ripcord") }
+        XCTAssertEqual(shipped?.lastPathComponent, "ripcord-engine")
     }
 
     func testHowTheEngineIsStartedAndWhatIsSaidWhenItStops() {

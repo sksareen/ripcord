@@ -6,11 +6,13 @@
 //! testable with fakes.
 //!
 //! Features:
-//! - none: pipeline, ids, WAV reader, resampler.
+//! - none: pipeline, ids, WAV reader, resampler, and [`Live`], which runs a pipeline on its own
+//!   thread and opens the microphone only while listening is on.
 //! - `sherpa`: Silero VAD and Parakeet v3 on sherpa-onnx ([`sherpa`]).
 //! - `mic`: cpal microphone capture ([`mic`]).
 
 pub mod ids;
+pub mod live;
 pub mod pipeline;
 pub mod resample;
 pub mod wav;
@@ -22,6 +24,7 @@ pub mod sherpa;
 pub mod mic;
 
 pub use ids::UtteranceIds;
+pub use live::{Capture, Heard, Live};
 pub use pipeline::{Pipeline, PipelineConfig, Recognizer, Segment, Vad, VadUpdate};
 pub use resample::Resampler;
 pub use wav::{read_wav_16k, Wav, WavError};

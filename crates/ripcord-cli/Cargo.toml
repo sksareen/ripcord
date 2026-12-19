@@ -18,10 +18,14 @@ local-models = ["ripcord-brain/openai"]
 claude = ["ripcord-brain/anthropic"]
 # Hosted OpenAI-compatible servers, which need HTTPS.
 openai = ["local-models", "ripcord-brain/openai-tls"]
+# The microphone and on-device speech recognition (Silero VAD and Parakeet v3 on sherpa-onnx).
+# Off by default: it downloads and links a large native library.
+voice = ["ripcord-ears/sherpa", "ripcord-ears/mic"]
 
 [dependencies]
 ripcord-brain.workspace = true
 ripcord-core.workspace = true
+ripcord-ears = { path = "../ripcord-ears" }
 ripcord-engine.workspace = true
 serde_json.workspace = true
 

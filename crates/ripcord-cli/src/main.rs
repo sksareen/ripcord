@@ -9,6 +9,10 @@ mod mac;
 mod models;
 #[cfg_attr(not(target_os = "macos"), allow(dead_code))]
 mod run;
+// Used only when the `voice` feature links the microphone in. Always built, so it is always
+// tested.
+#[cfg_attr(not(all(target_os = "macos", feature = "voice")), allow(dead_code))]
+mod voice;
 #[cfg_attr(not(target_os = "macos"), allow(dead_code))]
 mod words;
 

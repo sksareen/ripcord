@@ -29,11 +29,12 @@ final class ProtocolTests: XCTestCase {
             case .refused: kinds.insert("refused")
             case .finished: kinds.insert("finished")
             case .mark: kinds.insert("mark")
+            case .listening: kinds.insert("listening")
             case .error: kinds.insert("error")
             case .unknown: break
             }
         }
-        XCTAssertEqual(kinds.count, 10)
+        XCTAssertEqual(kinds.count, 11)
     }
 
     func testMessagesSurviveBeingWrittenAndReadAgain() throws {
@@ -76,6 +77,9 @@ final class ProtocolTests: XCTestCase {
                 )
             case "resume": message = .resume
             case "stop": message = .stop
+            case "hologram":
+                // Recorded to show what the engine says to a message it does not know.
+                continue
             case let other:
                 XCTFail("the app cannot say \(other ?? "nothing")")
                 continue

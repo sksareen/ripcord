@@ -59,11 +59,19 @@ struct PaletteView: View {
                     .focused($fieldFocused)
                     .onSubmit(submit)
             } else {
-                Text(state.request.isEmpty ? "Ripcord" : state.request)
+                Text(state.request.isEmpty ? (state.listening ? "Listening…" : "Ripcord") : state.request)
                     .font(.system(size: 16, weight: .medium))
                     .lineLimit(2)
+                    .opacity(state.requestIsDraft || state.request.isEmpty ? 0.6 : 1)
                 Spacer(minLength: 0)
             }
+            Button(action: { model.toggleListening() }) {
+                Image(systemName: state.listening ? "mic.fill" : "mic")
+                    .font(.system(size: 15))
+                    .foregroundStyle(state.listening ? Color.red : Color.secondary)
+            }
+            .buttonStyle(.plain)
+            .help(state.listening ? "Stop listening" : "Talk to Ripcord (⌃⌥M)")
             modeMenu
             if !model.asking {
                 Button(action: close) {

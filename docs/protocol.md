@@ -3,7 +3,8 @@
 Status: the stdio transport exists. `ripcord serve` (crate `ripcord-engine`) speaks this protocol
 on its standard input and output, one JSON message per line. A client starts the engine as a child
 process, so there is no port to open and nothing for another program or a web page to connect to.
-There is no WebSocket transport. Voice (`listen`) is not connected yet and answers with an `error`.
+There is no WebSocket transport. `listen` opens the microphone when the engine was built with
+voice (`--features voice`); otherwise it answers `listening` off and an `error`.
 
 The Rust types in `crates/ripcord-core/src/protocol.rs`, `session.rs`, `action.rs` and `gate.rs`
 are the contract. If this document and the types disagree, the types win and this document is
@@ -29,7 +30,7 @@ Until a client has said `hello`, every other message is answered with an `error`
 | `hello` | `client` (string) | First message from a client. Names the client. |
 | `set_mode` | `mode` (Mode) | Change how the engine acts. |
 | `text` | `text` (string) | A typed request. Voice requests come from the engine's own microphone pipeline. |
-| `listen` | `on` (bool) | Hold-to-talk: open (`true`) or close (`false`) the microphone. |
+| `listen` | `on` (bool) | Open (`true`) or close (`false`) the microphone. Answered with `listening`. |
 | `confirm` | `id` (ActionId), `allow` (bool) | Answer a `confirm_request`. |
 | `resume` | none | Lift a freeze caused by physical input. |
 | `stop` | none | Stop the current request. |
@@ -57,6 +58,7 @@ Until a client has said `hello`, every other message is answered with an `error`
 | `refused` | `action` (PlannedAction), `seen` (Seen, optional), `reason` (string) | The gate or the user turned the action down. |
 | `finished` | `utterance` (UtteranceId), `ok` (bool), `summary` (string) | The request ended. |
 | `mark` | `utterance` (UtteranceId), `mark` (Mark), `at_ms` (u64) | A point on the latency timeline of one request. |
+| `listening` | `on` (bool) | The microphone is now open or closed. Sent in answer to `listen`, and on its own (with an `error` saying why) when the microphone is lost. |
 | `error` | `message` (string) | A protocol or engine error. The text is free-form. |
 
 ```json
@@ -204,13 +206,29 @@ Two cases are not the user taking over, and do not freeze:
   is let through: the key coming back up, the pointer drifting off the button, the scroll
   coasting. A new key press or click in that time still freezes.
 
+## Voice
+
+While the microphone is open, what is heard arrives as `transcript` messages. Drafts of one
+utterance share its number and have `is_final` false; each replaces the one before. The final
+one starts the request, exactly as a `text` message would. An utterance that turns out to be
+noise sends the phase back to `idle` with no `finished`.
+
+"Stop" is obeyed the moment it is heard, in a draft, without waiting for the pause that ends
+the sentence.
+
+Closing the microphone ends the sentence being spoken: its final `transcript` can arrive after
+`listening` off. The engine never closes the microphone by itself after a request. A client
+that wants one request per press sends `listen` off when it sees `finished`, which is what the
+Mac app does.
+
 ## Building a client
 
 `cargo run -p ripcord-engine --example demo` is the real engine on an in-memory mail app with a
 scripted model. It needs no Mac, no permissions and no model, and it answers "scroll down",
 "archive the first message", "send bob an email about lunch", "delete the message from bob" and
 "fill in my password", so a client can be taken through a plain run, a confirmation, a refusal
-and guide mode.
+and guide mode. Its microphone "hears" "archive the first message" word by word each time it is
+turned on.
 
 `shell/Tests/RipcordKitTests/Fixtures/session.jsonl` is that conversation recorded, one
 `{"from": "client" | "engine", "msg": {...}}` per line. It covers every message type. A test
