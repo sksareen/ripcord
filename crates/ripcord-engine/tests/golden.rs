@@ -37,6 +37,45 @@ fn script() -> Vec<Value> {
     ]
 }
 
+/// JSON with object keys in alphabetical order, so the file does not depend on which serde_json
+/// features the rest of the build happens to turn on.
+fn canonical(value: &Value, out: &mut String) {
+    match value {
+        Value::Object(map) => {
+            let mut keys: Vec<&String> = map.keys().collect();
+            keys.sort();
+            out.push('{');
+            for (i, key) in keys.into_iter().enumerate() {
+                if i > 0 {
+                    out.push(',');
+                }
+                out.push_str(&Value::String(key.clone()).to_string());
+                out.push(':');
+                canonical(&map[key], out);
+            }
+            out.push('}');
+        }
+        Value::Array(items) => {
+            out.push('[');
+            for (i, item) in items.iter().enumerate() {
+                if i > 0 {
+                    out.push(',');
+                }
+                canonical(item, out);
+            }
+            out.push(']');
+        }
+        other => out.push_str(&other.to_string()),
+    }
+}
+
+/// One line of the file: who spoke, then the message. `from` sorts before `msg`.
+fn line(from: &str, msg: &Value) -> String {
+    let mut out = String::new();
+    canonical(&json!({"from": from, "msg": msg}), &mut out);
+    out
+}
+
 fn record() -> String {
     let (mut engine, _desktop) = demo_support::engine(Mode::Drive);
     let mut lines = Vec::new();
@@ -45,7 +84,7 @@ fn record() -> String {
         if said["type"] == "confirm" {
             said["id"] = json!(pending.take().expect("a confirmation is pending"));
         }
-        lines.push(json!({"from": "client", "msg": said}).to_string());
+        lines.push(line("client", &said));
         let mut replies = engine.handle_line(&said.to_string());
         for _ in 0..10_000 {
             if !engine.wants_tick() {
@@ -58,7 +97,7 @@ fn record() -> String {
                 pending = Some(action.id.0);
             }
             let msg = serde_json::to_value(Envelope::new(reply)).expect("messages serialize");
-            lines.push(json!({"from": "engine", "msg": msg}).to_string());
+            lines.push(line("engine", &msg));
         }
     }
     lines.join("\n") + "\n"
