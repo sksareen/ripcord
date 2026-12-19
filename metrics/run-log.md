@@ -57,6 +57,87 @@ puts the first action 600 ms before the end of speech. They are not speed measur
 - **Fakes:** `log_to_jsonl` drops an entry that fails to serialise instead of reporting it. No
   current log type can fail, so this is cosmetic for now.
 
+## Phase 1: Senses
+
+Built on one Mac (Apple M2, macOS 26.5.2) by the lead, with one helper for the speech crate
+(155,479 tokens, 32 tool uses, about 17 minutes).
+
+### What was built
+- `ripcord-core::instant`: a fixed word grammar that turns a short command into one action with
+  no model, and `InstantPlanner`. Stop and resume are session events. Every action still goes
+  through the safety gate.
+- `ripcord-mac`: accessibility reader (`MacEyes`), input sender (`MacHands`) with drive and
+  background paths, a listen-only input watcher, and read-only permission checks.
+- `ripcord-cli`: `doctor`, `snapshot`, `labels`, `do`, `watch`, `bench-senses`.
+- `ripcord-ears`: Silero VAD and Parakeet v3 through sherpa-onnx, behind the `sherpa` feature.
+  Microphone capture compiles behind `mic` and has never been run.
+
+### Gate, measured on hardware
+Numbers are from `metrics/senses-mac.json` (one run, background mode, the Mac in light use).
+
+| Gate | Target | p50 | Worst | Samples | Result |
+|---|---|---|---|---|---|
+| Instant command, text in to action done, Calculator | < 150 ms | 30.7 ms | 36.1 ms | 50 | pass |
+| Instant command, text in to action done, TextEdit | < 150 ms | 16.2 ms | 19.5 ms | 50 | pass |
+| Untagged input to session frozen | < 20 ms in all 100 | 0.9 ms | 23.2 ms | 100 | **fail**, 1 over |
+| Snapshot of the front window, 10 apps | report | see below | | 10 | measured |
+| Accessibility actions run, 3 apps | report | see below | | | partly |
+
+- **Instant latency is not stable.** Three earlier Calculator runs, made while the Mac was busy,
+  had worst cases of 195, 298 and 821 ms. Calculator answers accessibility calls slowly when it
+  is not in front. The grammar itself takes under 0.03 ms.
+- **The freeze gate fails by one outlier in every run.** Worst cases over six runs: 23, 26, 29,
+  32, 33 and 106 ms. The median is under 1 ms and the p95 is 1.5 to 5.4 ms. The event reaches the
+  watcher's callback in at most 2 ms and the session takes 0.01 ms, so the outlier is the
+  measuring thread being scheduled late, or the hop from the watcher thread to the session. This
+  needs a tighter hand-off (set the halt flag in the callback, which already happens, and time
+  that) before the gate can be called.
+- **The freeze number is a proxy.** Events are posted by software at the HID tap. A real mouse or
+  keyboard adds the USB or Bluetooth path before that point, which is not measured.
+
+Snapshots (elements kept of elements looked at, median of the timed reads):
+
+| App | 30 ms budget | Whole window |
+|---|---|---|
+| Finder | 117 of 258, cut short | 146 of 347, 39.4 ms |
+| Safari | 130 of 266, cut short | 131 of 267, 35.1 ms |
+| TextEdit | 8 of 12, 2.0 ms | same |
+| Calculator | 28 of 36, 11.8 ms | same |
+| System Settings | 51 of 101, cut short | 75 of 157, 32.2 ms |
+| Notes | 64 of 114, cut short | 145 of 451, 52.7 ms |
+| Terminal | 7 of 11, 1.3 ms | same |
+| Preview | 105 of 184, cut short | 127 of 328, 93.9 ms |
+| Calendar | 79 of 119, 23.7 ms | same |
+| Music | 13 of 13, 1.2 ms | same |
+
+Five of ten windows do not fit in 30 ms. Only counts and role names were recorded for these apps.
+
+Actions, all in background mode, in windows the bench opened itself:
+- **Verified:** TextEdit focus, typing and scrolling; Calculator All Clear, digits, Add and
+  Equals (the display read 12 after 7 + 5).
+- **Not reliable:** key chords sent to an app that is not in front. `cmd+a` in TextEdit took
+  effect in two runs of five.
+- **Not working:** selecting a file in Finder's icon view. The call returns ok and nothing is
+  selected.
+- **Not run:** drive mode. It takes the pointer, so the bench only runs it when the Mac has been
+  idle for 15 seconds, and it never was.
+
+### Speech, from synthetic audio only
+Five commands spoken by the `say` command, seven paced runs each. No real voice, no microphone.
+First partial p50 276 to 357 ms, worst 543 ms. End of speech to final text p50 457 to 589 ms,
+worst 655 ms. 35 of 35 finals exact. Model load about 1.1 s. First partials can be wrong
+("Square." for "scroll down"), so nothing should act on a first partial.
+
+### Known problems, handed on
+- The one-shot commands (`snapshot`, `labels`, `do`) run in a fresh process, where the first
+  accessibility call costs about 40 ms, and often return a cut-short window. They should use the
+  patient limits.
+- "click 7" means the seventh numbered element, not the button labelled 7.
+- Finder icon-view items are unlabeled text fields whose value is the file name.
+- Background key chords need a menu-item path through accessibility instead of posted keys.
+- Screen Recording permission is missing for the process the bench ran in, so no capture path
+  exists yet. Screen capture and live microphone capture move to the next phase.
+
 ## Phase 2: Brain (planner, router, model adapters)
 
 Started 2026-12-19 03:32 UTC in the cloud, while phase 1's measurements wait for the Mac.
