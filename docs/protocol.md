@@ -195,3 +195,27 @@ engine -> {"v":1,"type":"phase","phase":"idle"}
 
 Physical input during a request sends the session to `frozen`. Nothing else runs until the
 client sends `resume`, or the user starts a new final request.
+
+Two cases are not the user taking over, and do not freeze:
+
+- While a `confirm_request` is waiting, nothing is running and the user needs their hands to
+  answer it.
+- For 500 ms after a `text`, `confirm` or `resume` message, the rest of the gesture that sent it
+  is let through: the key coming back up, the pointer drifting off the button, the scroll
+  coasting. A new key press or click in that time still freezes.
+
+## Building a client
+
+`cargo run -p ripcord-engine --example demo` is the real engine on an in-memory mail app with a
+scripted model. It needs no Mac, no permissions and no model, and it answers "scroll down",
+"archive the first message", "send bob an email about lunch", "delete the message from bob" and
+"fill in my password", so a client can be taken through a plain run, a confirmation, a refusal
+and guide mode.
+
+`shell/Tests/RipcordKitTests/Fixtures/session.jsonl` is that conversation recorded, one
+`{"from": "client" | "engine", "msg": {...}}` per line. It covers every message type. A test
+fails when the engine's output no longer matches it; regenerate it with
+`RIPCORD_UPDATE_GOLDEN=1 cargo test -p ripcord-engine --test golden`.
+
+Numbers such as element fingerprints use all 64 bits. Read them as integers, not as floating
+point: a JavaScript client needs a parser that keeps big integers.
