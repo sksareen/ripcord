@@ -333,13 +333,15 @@ public enum ServerMsg: Equatable, Sendable {
     case refused(action: PlannedAction, seen: Seen?, reason: String)
     case finished(utterance: UInt64, ok: Bool, summary: String)
     case mark(utterance: UInt64, mark: Mark, atMs: UInt64)
+    /// The microphone was turned on or off.
+    case listening(on: Bool)
     case error(message: String)
     case unknown(type: String)
 }
 
 extension ServerMsg: Codable {
     private enum Key: String, CodingKey {
-        case v, type, engine, mode, phase, utterance, text, action, seen, unrequested, reason, ok, summary, mark, message
+        case v, type, engine, mode, phase, utterance, text, action, seen, unrequested, reason, ok, summary, mark, message, on
         case isFinal = "is_final"
         case riskClass = "class"
         case atMs = "at_ms"
@@ -400,6 +402,8 @@ extension ServerMsg: Codable {
                 mark: try c.decode(Mark.self, forKey: .mark),
                 atMs: try c.decode(UInt64.self, forKey: .atMs)
             )
+        case "listening":
+            self = .listening(on: try c.decode(Bool.self, forKey: .on))
         case "error":
             self = .error(message: try c.decode(String.self, forKey: .message))
         case let type:
@@ -453,6 +457,9 @@ extension ServerMsg: Codable {
             try c.encode(utterance, forKey: .utterance)
             try c.encode(mark, forKey: .mark)
             try c.encode(atMs, forKey: .atMs)
+        case .listening(let on):
+            try c.encode("listening", forKey: .type)
+            try c.encode(on, forKey: .on)
         case .error(let message):
             try c.encode("error", forKey: .type)
             try c.encode(message, forKey: .message)

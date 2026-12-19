@@ -118,6 +118,30 @@
 {"from":"client","msg":{"mode":"drive","type":"set_mode","v":1}}
 {"from":"engine","msg":{"engine":"ripcord 0.0.1","mode":"drive","type":"welcome","v":1}}
 {"from":"client","msg":{"on":true,"type":"listen","v":1}}
-{"from":"engine","msg":{"message":"voice is not connected to this engine yet","type":"error","v":1}}
+{"from":"engine","msg":{"on":true,"type":"listening","v":1}}
+{"from":"engine","msg":{"is_final":false,"text":"archive","type":"transcript","utterance":8,"v":1}}
+{"from":"engine","msg":{"at_ms":420,"mark":"first_heard","type":"mark","utterance":8,"v":1}}
+{"from":"engine","msg":{"phase":"listening","type":"phase","v":1}}
+{"from":"engine","msg":{"is_final":false,"text":"archive the","type":"transcript","utterance":8,"v":1}}
+{"from":"engine","msg":{"is_final":false,"text":"archive the first","type":"transcript","utterance":8,"v":1}}
+{"from":"engine","msg":{"is_final":false,"text":"archive the first message","type":"transcript","utterance":8,"v":1}}
+{"from":"engine","msg":{"is_final":true,"text":"archive the first message","type":"transcript","utterance":8,"v":1}}
+{"from":"engine","msg":{"at_ms":420,"mark":"speech_end","type":"mark","utterance":8,"v":1}}
+{"from":"engine","msg":{"phase":"planning","type":"phase","v":1}}
+{"from":"engine","msg":{"at_ms":420,"mark":"first_action_issued","type":"mark","utterance":8,"v":1}}
+{"from":"engine","msg":{"action":{"action":{"button":"left","count":1,"do":"click","target":{"fingerprint":6437199314828160306,"id":4,"kind":"element"}},"id":20,"seen_rev":12,"utterance":8},"seen":{"bounds":{"h":24.0,"w":300.0,"x":0.0,"y":70.0},"label":"Bob: Invoice 1042","role":"row"},"type":"acting","v":1}}
+{"from":"engine","msg":{"phase":"acting","type":"phase","v":1}}
+{"from":"engine","msg":{"at_ms":450,"mark":"first_action_done","type":"mark","utterance":8,"v":1}}
+{"from":"engine","msg":{"phase":"planning","type":"phase","v":1}}
+{"from":"engine","msg":{"action":{"action":{"button":"left","count":1,"do":"click","target":{"fingerprint":8310982568773746955,"id":6,"kind":"element"}},"id":21,"seen_rev":12,"utterance":8},"seen":{"bounds":{"h":24.0,"w":80.0,"x":320.0,"y":40.0},"label":"Archive","role":"button"},"type":"acting","v":1}}
+{"from":"engine","msg":{"phase":"acting","type":"phase","v":1}}
+{"from":"engine","msg":{"phase":"planning","type":"phase","v":1}}
+{"from":"engine","msg":{"at_ms":480,"mark":"finished","type":"mark","utterance":8,"v":1}}
+{"from":"engine","msg":{"ok":true,"summary":"Archived the first message","type":"finished","utterance":8,"v":1}}
+{"from":"engine","msg":{"phase":"idle","type":"phase","v":1}}
+{"from":"client","msg":{"on":false,"type":"listen","v":1}}
+{"from":"engine","msg":{"on":false,"type":"listening","v":1}}
+{"from":"client","msg":{"type":"hologram","v":1}}
+{"from":"engine","msg":{"message":"could not read that message: unknown variant `hologram`, expected one of `hello`, `set_mode`, `text`, `listen`, `confirm`, `resume`, `stop` at line 1 column 25","type":"error","v":1}}
 {"from":"client","msg":{"type":"resume","v":1}}
 {"from":"client","msg":{"type":"stop","v":1}}

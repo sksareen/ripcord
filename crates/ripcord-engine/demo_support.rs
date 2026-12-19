@@ -7,7 +7,7 @@
 use ripcord_brain::model::fake::{dribble, ScriptedModel};
 use ripcord_brain::{BrainConfig, ChatRequest, Ladder, StreamingPlanner};
 use ripcord_core::{InstantPlanner, Keymap, Mode, Policy};
-use ripcord_engine::Engine;
+use ripcord_engine::{Ears, Engine, Speech};
 use ripcord_fakes::{DesktopEyes, DesktopHands, FakeClock, FakeDesktop, Scenario};
 
 pub type DemoEngine = Engine<DesktopEyes, DesktopHands, Ladder, FakeClock>;
@@ -76,6 +76,54 @@ fn reply(request: &ChatRequest) -> String {
     }
 }
 
+/// A stand-in for the microphone. Each time it is turned on it "hears" one request, word by
+/// word, the way the speech pipeline delivers drafts.
+#[derive(Default)]
+struct DemoEars {
+    on: bool,
+    /// Which time this is, as the utterance number.
+    times: u64,
+    /// Words of the request not yet heard.
+    left: usize,
+}
+
+const SPOKEN: [&str; 4] = ["archive", "the", "first", "message"];
+
+impl Ears for DemoEars {
+    fn listen(&mut self, on: bool) -> Result<(), String> {
+        if on && !self.on {
+            self.times += 1;
+            self.left = SPOKEN.len();
+        }
+        self.on = on;
+        Ok(())
+    }
+
+    fn is_on(&self) -> bool {
+        self.on
+    }
+
+    fn poll(&mut self) -> Vec<Speech> {
+        if !self.on || self.left == 0 {
+            return Vec::new();
+        }
+        self.left -= 1;
+        let text = SPOKEN[..SPOKEN.len() - self.left].join(" ");
+        let words = |is_final| Speech::Words {
+            utterance: self.times,
+            text: text.clone(),
+            is_final,
+        };
+        if self.left == 0 {
+            // The pipeline's last draft has every word; the final follows when the pause is
+            // long enough.
+            vec![words(false), words(true)]
+        } else {
+            vec![words(false)]
+        }
+    }
+}
+
 /// The demo engine and the desktop it acts on.
 pub fn engine(mode: Mode) -> (DemoEngine, FakeDesktop) {
     let clock = FakeClock::new();
@@ -92,6 +140,7 @@ pub fn engine(mode: Mode) -> (DemoEngine, FakeDesktop) {
         desktop.hands(),
         planner,
         clock,
-    );
+    )
+    .with_ears(DemoEars::default());
     (engine, desktop)
 }

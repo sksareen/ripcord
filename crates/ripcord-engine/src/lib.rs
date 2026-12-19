@@ -6,6 +6,9 @@
 //! over its standard input and output, so there is no port to open and nothing for another
 //! program or a web page to connect to.
 //!
+//! Speech reaches the engine through [`Ears`]: the microphone pipeline hands over words as it
+//! hears them, and they take the same path as typed text.
+//!
 //! The engine never blocks on the user. A risky action produces a `confirm_request` and the
 //! session waits, doing nothing, until the client answers with `confirm`.
 
@@ -41,6 +44,53 @@ impl Confirmer for AskTheClient {
 
 type LogSink = Box<dyn FnMut(&LogEntry)>;
 
+/// Something the microphone pipeline has to say.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Speech {
+    /// Words heard so far in one utterance. Drafts of an utterance share its number and each
+    /// replaces the one before; the final one closes it. The numbers are the pipeline's own.
+    Words {
+        utterance: u64,
+        text: String,
+        is_final: bool,
+    },
+    /// The utterance turned out to be noise. Forget its drafts.
+    Nothing { utterance: u64 },
+    /// The microphone stopped on its own. The text is for the user.
+    Lost(String),
+}
+
+/// The microphone and the speech pipeline behind it.
+pub trait Ears {
+    /// Open or close the microphone. An error is for the user: no models, no permission.
+    fn listen(&mut self, on: bool) -> Result<(), String>;
+    /// The microphone is open.
+    fn is_on(&self) -> bool;
+    /// What was heard since the last call. Must not block.
+    fn poll(&mut self) -> Vec<Speech>;
+}
+
+/// For engines with no microphone.
+pub struct NoEars;
+
+impl Ears for NoEars {
+    fn listen(&mut self, on: bool) -> Result<(), String> {
+        if on {
+            Err("this engine was built without voice".into())
+        } else {
+            Ok(())
+        }
+    }
+
+    fn is_on(&self) -> bool {
+        false
+    }
+
+    fn poll(&mut self) -> Vec<Speech> {
+        Vec::new()
+    }
+}
+
 pub struct Engine<E, H, P, K> {
     driver: Driver<E, H, P, AskTheClient, K>,
     greeted: bool,
@@ -49,6 +99,9 @@ pub struct Engine<E, H, P, K> {
     log_sink: Option<LogSink>,
     /// The newest screen in the log, for describing what actions are aimed at.
     screen: UiSnapshot,
+    ears: Box<dyn Ears>,
+    /// The utterance being spoken: the pipeline's number for it, and ours.
+    spoken: Option<(u64, UtteranceId)>,
 }
 
 impl<E: Eyes, H: Hands, P: Planner, K: Clock> Engine<E, H, P, K> {
@@ -66,7 +119,15 @@ impl<E: Eyes, H: Hands, P: Planner, K: Clock> Engine<E, H, P, K> {
             next_utterance: 1,
             log_sink: None,
             screen: UiSnapshot::default(),
+            ears: Box::new(NoEars),
+            spoken: None,
         }
+    }
+
+    /// Give the engine a microphone.
+    pub fn with_ears(mut self, ears: impl Ears + 'static) -> Self {
+        self.ears = Box::new(ears);
+        self
     }
 
     /// Receive every session log entry as it is produced, for writing a replayable log.
@@ -80,9 +141,15 @@ impl<E: Eyes, H: Hands, P: Planner, K: Clock> Engine<E, H, P, K> {
         self.driver.session.active().is_some()
     }
 
-    /// The planner could have something new. Only then is [`Engine::tick`] worth calling.
+    /// The planner or the microphone could have something new. Only then is [`Engine::tick`]
+    /// worth calling.
     pub fn wants_tick(&self) -> bool {
-        self.driver.session.wants_step()
+        self.driver.session.wants_step() || self.is_listening() || self.spoken.is_some()
+    }
+
+    /// The microphone is open.
+    pub fn is_listening(&self) -> bool {
+        self.ears.is_on()
     }
 
     pub fn is_frozen(&self) -> bool {
@@ -132,7 +199,17 @@ impl<E: Eyes, H: Hands, P: Planner, K: Clock> Engine<E, H, P, K> {
             }
             // Typed "stop" and "resume" steer the session, exactly as when they are spoken.
             ClientMsg::Text { text } => instant::event_for(self.new_utterance(), &text, true, Source::Text),
-            ClientMsg::Listen { .. } => return error("voice is not connected to this engine yet".into()),
+            ClientMsg::Listen { on } => {
+                return match self.ears.listen(on) {
+                    Ok(()) => vec![ServerMsg::Listening {
+                        on: self.ears.is_on(),
+                    }],
+                    Err(why) => vec![
+                        ServerMsg::Listening { on: false },
+                        ServerMsg::Error { message: why },
+                    ],
+                }
+            }
             ClientMsg::Confirm { id, allow } => Event::Confirmed { id, allow },
             ClientMsg::Resume => Event::Resume,
             ClientMsg::Stop => Event::Stop,
@@ -140,10 +217,40 @@ impl<E: Eyes, H: Hands, P: Planner, K: Clock> Engine<E, H, P, K> {
         self.feed(event)
     }
 
-    /// Give the planner a turn.
+    /// Take in what the microphone heard, then give the planner a turn.
     pub fn tick(&mut self) -> Vec<ServerMsg> {
-        self.driver.tick();
-        self.told()
+        let mut out = Vec::new();
+        for speech in self.ears.poll() {
+            match speech {
+                Speech::Words {
+                    utterance,
+                    text,
+                    is_final,
+                } => {
+                    let id = match self.spoken {
+                        Some((theirs, ours)) if theirs == utterance => ours,
+                        _ => self.new_utterance(),
+                    };
+                    self.spoken = (!is_final).then_some((utterance, id));
+                    // "Stop" is obeyed the moment it is heard, as when it is typed.
+                    out.extend(self.feed(instant::event_for(id, &text, is_final, Source::Voice)));
+                }
+                Speech::Nothing { utterance } => {
+                    if let Some((_, id)) = self.spoken.take_if(|(theirs, _)| *theirs == utterance) {
+                        out.extend(self.feed(Event::Unheard { id }));
+                    }
+                }
+                Speech::Lost(why) => {
+                    out.push(ServerMsg::Listening { on: false });
+                    out.push(ServerMsg::Error { message: why });
+                }
+            }
+        }
+        if self.driver.session.wants_step() {
+            self.driver.tick();
+            out.extend(self.told());
+        }
+        out
     }
 
     /// The user touched the mouse or keyboard.

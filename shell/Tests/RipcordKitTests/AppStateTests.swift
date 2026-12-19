@@ -118,7 +118,30 @@ final class AppStateTests: XCTestCase {
         XCTAssertEqual(last.mode, .drive)
         XCTAssertEqual(last.phase, .idle)
         XCTAssertFalse(last.isBusy)
-        XCTAssertEqual(last.error, "voice is not connected to this engine yet")
+        XCTAssertEqual(last.error?.hasPrefix("could not read that message"), true)
+        XCTAssertFalse(last.listening)
+    }
+
+    func testSpokenWordsShowAsTheyAreHeard() throws {
+        let frames = try replay()
+        let drafts = frames.filter { $0.state.utterance == 8 && $0.state.requestIsDraft }.map(\.state)
+        XCTAssertEqual(
+            Set(drafts.map(\.request)),
+            ["archive", "archive the", "archive the first", "archive the first message"]
+        )
+        XCTAssertTrue(drafts.allSatisfy { $0.listening && $0.steps.isEmpty })
+        XCTAssertEqual(drafts.last?.phase, .listening)
+
+        let done = try finished(8, in: frames)
+        XCTAssertEqual(done.request, "archive the first message")
+        XCTAssertFalse(done.requestIsDraft)
+        XCTAssertTrue(done.listening, "the microphone stays open until the app closes it")
+        XCTAssertEqual(done.steps.map(\.text), ["Click “Bob: Invoice 1042” row", "Click “Archive” button"])
+        XCTAssertEqual(done.outcome?.ok, true)
+
+        var lost = done
+        lost.engineLost("gone")
+        XCTAssertFalse(lost.listening)
     }
 
     func testTakingOverAndLosingTheEngine() {

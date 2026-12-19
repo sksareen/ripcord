@@ -170,3 +170,35 @@ target, no linker), which is how the lead checks Mac code without a Mac from now
 - **Shell:** Allow and Don't are mouse only while the palette does not have the keyboard.
 - **Shell:** voice. The app has no microphone button until the ears are wired into the engine.
 
+
+## Phase 2: Voice
+
+2026-12-19, 04:30 to 04:40 UTC in the cloud, lead only (Fable 5.2), no workers.
+
+- Engine: an `Ears` trait. Spoken words arrive as drafts and take the same path as typed text
+  once final. The pipeline's utterance numbers are mapped to the engine's, so speech and typing
+  never share one. "Stop" is obeyed in a draft. New `listening` message.
+- `ripcord-ears`: `Live`, a worker that keeps the models loaded and opens the microphone only
+  while listening is on. Closing it finishes the sentence from audio already captured. Tested
+  with a fake microphone and fake models.
+- `ripcord serve` built with `--features voice` gets the real microphone (cpal) and models
+  (Silero VAD, Parakeet v3). Models are looked for in `RIPCORD_MODELS_DIR`, `~/.ripcord/models`,
+  then Subtext's folder.
+- App: microphone button, Control-Option-M, live words in the palette, one request per press.
+- The demo engine has a scripted microphone, so the recorded conversation covers voice.
+- CI lints the voice build on macOS.
+- 198 Rust tests, 23 Swift tests.
+
+### Not verified
+- No real speech has reached the engine. The voice build compiles and lints on Linux, where the
+  part that plugs the microphone into `serve` is not built; macOS CI compiles that part.
+- Whether the Silero VAD takes more audio after being flushed, which reopening the microphone
+  relies on.
+
+### Handed to later swarms
+- **Ears:** the microphone hears the Mac's own sound. There is no echo handling, so audio that
+  says "stop" would stop a request, and other speech could start one.
+- **Ears:** no way to fetch the models yet. `ripcord doctor` should say whether they are there.
+- **Shell:** the first press loads the models, about a second, while the engine can do nothing
+  else. Load them when the app starts if voice was used before.
+

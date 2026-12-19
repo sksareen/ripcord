@@ -134,6 +134,11 @@ pub enum ServerMsg {
         mark: Mark,
         at_ms: u64,
     },
+    /// The microphone was turned on or off. Sent in answer to `listen`, and on its own when
+    /// the microphone is lost.
+    Listening {
+        on: bool,
+    },
     Error {
         message: String,
     },

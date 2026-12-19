@@ -85,6 +85,12 @@ impl Mic {
     }
 }
 
+impl crate::live::Capture for Mic {
+    fn take(&mut self, timeout: Duration) -> Option<Vec<f32>> {
+        Mic::take(self, timeout)
+    }
+}
+
 fn build<T>(
     device: &cpal::Device,
     config: &cpal::StreamConfig,

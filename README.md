@@ -23,6 +23,9 @@ Status: foundations. Nothing here controls a real computer yet.
   lines over standard input and output. This is what the menu bar app starts and talks to.
   `cargo run -p ripcord-engine --example demo` is the same engine on an in-memory mail app, for
   building a client without a Mac.
+- `ripcord-ears`: the speech front end. Voice activity detection and on-device recognition
+  (Parakeet v3) turn the microphone into drafts and final transcripts. The engine takes them
+  through the same path as typed text.
 - `shell/`: the Mac menu bar app, a Swift package. A command palette, a progress card, the
   question before a risky step, and marks on the screen where the engine is acting. See
   `shell/README.md`. It compiles in CI and has not yet been looked at on a Mac.
@@ -51,7 +54,8 @@ The wire protocol is described in `docs/protocol.md`.
 ## Not built yet
 
 - No screen capture, accessibility access, speech input, or input injection.
-- Voice is not wired into the engine or the app. The app takes typed requests.
+- Voice is wired through the engine and the app but has not been spoken to yet: the build
+  with the microphone (`cargo build -p ripcord-cli --features voice`) has not run on a Mac.
 - No vision planner or pointer model yet. The text planner reads the accessibility tree only.
 - No installer or signed builds.
 

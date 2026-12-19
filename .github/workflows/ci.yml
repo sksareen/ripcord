@@ -37,6 +37,11 @@ jobs:
       - name: Test
         run: cargo test --workspace
 
+      # The only place the real microphone is compiled into `ripcord serve`.
+      - name: Clippy with voice
+        if: runner.os == 'macOS'
+        run: cargo clippy -p ripcord-cli --features voice -- -D warnings
+
   shell:
     name: app (${{ matrix.os }})
     runs-on: ${{ matrix.os }}

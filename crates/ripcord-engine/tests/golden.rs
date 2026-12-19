@@ -32,6 +32,8 @@ fn script() -> Vec<Value> {
         json!({"v": 1, "type": "text", "text": "how do I archive a message?"}),
         json!({"v": 1, "type": "set_mode", "mode": "drive"}),
         json!({"v": 1, "type": "listen", "on": true}),
+        json!({"v": 1, "type": "listen", "on": false}),
+        json!({"v": 1, "type": "hologram"}),
         json!({"v": 1, "type": "resume"}),
         json!({"v": 1, "type": "stop"}),
     ]
@@ -116,6 +118,7 @@ fn the_recorded_conversation_is_current_and_covers_every_message() {
         "refused",
         "finished",
         "mark",
+        "listening",
         "error",
     ] {
         assert!(
