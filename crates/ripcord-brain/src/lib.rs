@@ -4,6 +4,8 @@
 //! - [`listing`]: the screen as numbered text, and commands resolved back into actions.
 //! - [`prompt`]: what the text planner says to a model.
 //! - [`model`]: the two traits a model provider implements, and scripted models for tests.
+//! - [`providers`]: model adapters behind cargo features: `openai` (OpenAI-compatible servers) and
+//!   `anthropic` (Claude).
 //! - [`planner`]: a [`ripcord_core::Planner`] that acts on a model's reply while it streams.
 //! - [`ladder`]: the router that tries the cheapest planner first.
 //!
@@ -16,6 +18,7 @@ pub mod listing;
 pub mod model;
 pub mod planner;
 pub mod prompt;
+pub mod providers;
 
 pub use ladder::Ladder;
 pub use listing::{Limits, Listing};
