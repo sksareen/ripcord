@@ -15,7 +15,9 @@ public final class EngineClient: @unchecked Sendable {
         case exited(status: Int32, stderr: String)
     }
 
-    public struct NotRunning: Error {}
+    public struct NotRunning: Error {
+        public init() {}
+    }
 
     private let process = Process()
     private let input = Pipe()
