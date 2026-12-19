@@ -23,6 +23,8 @@ use std::collections::BTreeSet;
 use std::path::PathBuf;
 use std::process::Command;
 use std::rc::Rc;
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::Arc;
 use std::time::{Duration, Instant};
 
 const SCRATCH: &str = "ripcord-scratch.txt";
@@ -252,7 +254,9 @@ fn bench_grammar() -> Value {
 }
 
 fn bench_freeze() -> Result<Value, String> {
-    let watcher = Watcher::start(Vec::new())?;
+    ripcord_mac::interactive_thread();
+    let halt = Arc::new(AtomicBool::new(false));
+    let watcher = Watcher::start(vec![halt.clone()])?;
     let mut session = Session::new(Mode::Drive, Policy::default());
     let ui = UiSnapshot::default();
     session.handle(
@@ -267,12 +271,14 @@ fn bench_freeze() -> Result<Value, String> {
     );
     std::thread::sleep(Duration::from_millis(100));
     let (mut end_to_end, mut tap_delay, mut handle) = (Vec::new(), Vec::new(), Vec::new());
+    let mut to_halt = Vec::new();
     let mut lost = 0;
     for _ in 0..100 {
         if session.is_frozen() {
             session.handle(0, Event::Resume, &ui);
         }
         watcher.clear();
+        halt.store(false, Ordering::SeqCst);
         let posted = Instant::now();
         probe::post_untagged_pointer_event()?;
         let Ok(event) = watcher.events().recv_timeout(Duration::from_millis(500)) else {
@@ -288,6 +294,14 @@ fn bench_freeze() -> Result<Value, String> {
         // If the user's own input arrived first, `seen_at` can precede our post. Count from the
         // event either way: it is still untagged input being turned into a freeze.
         end_to_end.push(frozen.saturating_duration_since(posted.min(event.seen_at)));
+        if !halt.load(Ordering::SeqCst) {
+            return Err("the watcher did not raise the halt flag".into());
+        }
+        to_halt.push(
+            event
+                .halted_at
+                .saturating_duration_since(posted.min(event.seen_at)),
+        );
         if let Some(d) = event.delay {
             tap_delay.push(d);
         }
@@ -295,8 +309,13 @@ fn bench_freeze() -> Result<Value, String> {
         std::thread::sleep(Duration::from_millis(15));
     }
     let worst = end_to_end.iter().max().copied().unwrap_or_default();
+    let worst_halt = to_halt.iter().max().copied().unwrap_or_default();
+    let complete = lost == 0 && end_to_end.len() == 100;
     Ok(json!({
-        "what": "untagged synthetic pointer event posted, to session frozen",
+        "what": "untagged synthetic pointer event posted, to the hands halted and to the session frozen",
+        "gate": "The hands stop when the halt flag is raised: every post checks it first. So the gate is post_to_halt. post_to_frozen also needs a sleeping thread to wake and is reported beside it.",
+        "post_to_halt": stats(&to_halt),
+        "halt_trials_over_target": to_halt.iter().filter(|d| ms(**d) >= 20.0).count(),
         "proxy": "The events are posted by software at the HID tap, not by a real mouse or keyboard. Hardware adds its own path (USB or Bluetooth, the driver) before this point, which this does not measure.",
         "trials": 100, "lost": lost,
         "post_to_frozen": stats(&end_to_end),
@@ -305,7 +324,8 @@ fn bench_freeze() -> Result<Value, String> {
         "target_ms": 20.0,
         "trials_over_target": end_to_end.iter().filter(|d| ms(**d) >= 20.0).count(),
         "user_idle_seconds_at_end": input::seconds_since_user_input(),
-        "pass": lost == 0 && end_to_end.len() == 100 && ms(worst) < 20.0,
+        "pass": complete && ms(worst_halt) < 20.0,
+        "session_frozen_pass": complete && ms(worst) < 20.0,
         "tagged_events_ignored_check": watcher.synthetic_seen(),
     }))
 }
@@ -743,6 +763,7 @@ pub fn run(args: &[String]) -> Result<(), String> {
     println!("Physical input to freeze (100 trials)");
     let freeze = match bench_freeze() {
         Ok(v) => {
+            println!("  post to hands halted: {}", v["post_to_halt"]);
             println!("  post to frozen: {}", v["post_to_frozen"]);
             v
         }

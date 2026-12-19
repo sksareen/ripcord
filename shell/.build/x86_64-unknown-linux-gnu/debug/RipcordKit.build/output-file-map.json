@@ -1,0 +1,53 @@
+{
+  "": {
+    "swift-dependencies": "/home/user/ripcord/shell/.build/x86_64-unknown-linux-gnu/debug/RipcordKit.build/master.swiftdeps"
+  },
+  "/home/user/ripcord/shell/Sources/RipcordKit/AppState.swift": {
+    "dependencies": "/home/user/ripcord/shell/.build/x86_64-unknown-linux-gnu/debug/RipcordKit.build/AppState.d",
+    "object": "/home/user/ripcord/shell/.build/x86_64-unknown-linux-gnu/debug/RipcordKit.build/AppState.swift.o",
+    "swiftmodule": "/home/user/ripcord/shell/.build/x86_64-unknown-linux-gnu/debug/RipcordKit.build/AppState~partial.swiftmodule",
+    "swift-dependencies": "/home/user/ripcord/shell/.build/x86_64-unknown-linux-gnu/debug/RipcordKit.build/AppState.swiftdeps"
+  },
+  "/home/user/ripcord/shell/Sources/RipcordKit/EngineClient.swift": {
+    "dependencies": "/home/user/ripcord/shell/.build/x86_64-unknown-linux-gnu/debug/RipcordKit.build/EngineClient.d",
+    "object": "/home/user/ripcord/shell/.build/x86_64-unknown-linux-gnu/debug/RipcordKit.build/EngineClient.swift.o",
+    "swiftmodule": "/home/user/ripcord/shell/.build/x86_64-unknown-linux-gnu/debug/RipcordKit.build/EngineClient~partial.swiftmodule",
+    "swift-dependencies": "/home/user/ripcord/shell/.build/x86_64-unknown-linux-gnu/debug/RipcordKit.build/EngineClient.swiftdeps"
+  },
+  "/home/user/ripcord/shell/Sources/RipcordKit/EngineLaunch.swift": {
+    "dependencies": "/home/user/ripcord/shell/.build/x86_64-unknown-linux-gnu/debug/RipcordKit.build/EngineLaunch.d",
+    "object": "/home/user/ripcord/shell/.build/x86_64-unknown-linux-gnu/debug/RipcordKit.build/EngineLaunch.swift.o",
+    "swiftmodule": "/home/user/ripcord/shell/.build/x86_64-unknown-linux-gnu/debug/RipcordKit.build/EngineLaunch~partial.swiftmodule",
+    "swift-dependencies": "/home/user/ripcord/shell/.build/x86_64-unknown-linux-gnu/debug/RipcordKit.build/EngineLaunch.swiftdeps"
+  },
+  "/home/user/ripcord/shell/Sources/RipcordKit/EngineLocator.swift": {
+    "dependencies": "/home/user/ripcord/shell/.build/x86_64-unknown-linux-gnu/debug/RipcordKit.build/EngineLocator.d",
+    "object": "/home/user/ripcord/shell/.build/x86_64-unknown-linux-gnu/debug/RipcordKit.build/EngineLocator.swift.o",
+    "swiftmodule": "/home/user/ripcord/shell/.build/x86_64-unknown-linux-gnu/debug/RipcordKit.build/EngineLocator~partial.swiftmodule",
+    "swift-dependencies": "/home/user/ripcord/shell/.build/x86_64-unknown-linux-gnu/debug/RipcordKit.build/EngineLocator.swiftdeps"
+  },
+  "/home/user/ripcord/shell/Sources/RipcordKit/Geometry.swift": {
+    "dependencies": "/home/user/ripcord/shell/.build/x86_64-unknown-linux-gnu/debug/RipcordKit.build/Geometry.d",
+    "object": "/home/user/ripcord/shell/.build/x86_64-unknown-linux-gnu/debug/RipcordKit.build/Geometry.swift.o",
+    "swiftmodule": "/home/user/ripcord/shell/.build/x86_64-unknown-linux-gnu/debug/RipcordKit.build/Geometry~partial.swiftmodule",
+    "swift-dependencies": "/home/user/ripcord/shell/.build/x86_64-unknown-linux-gnu/debug/RipcordKit.build/Geometry.swiftdeps"
+  },
+  "/home/user/ripcord/shell/Sources/RipcordKit/Lines.swift": {
+    "dependencies": "/home/user/ripcord/shell/.build/x86_64-unknown-linux-gnu/debug/RipcordKit.build/Lines.d",
+    "object": "/home/user/ripcord/shell/.build/x86_64-unknown-linux-gnu/debug/RipcordKit.build/Lines.swift.o",
+    "swiftmodule": "/home/user/ripcord/shell/.build/x86_64-unknown-linux-gnu/debug/RipcordKit.build/Lines~partial.swiftmodule",
+    "swift-dependencies": "/home/user/ripcord/shell/.build/x86_64-unknown-linux-gnu/debug/RipcordKit.build/Lines.swiftdeps"
+  },
+  "/home/user/ripcord/shell/Sources/RipcordKit/Protocol.swift": {
+    "dependencies": "/home/user/ripcord/shell/.build/x86_64-unknown-linux-gnu/debug/RipcordKit.build/Protocol.d",
+    "object": "/home/user/ripcord/shell/.build/x86_64-unknown-linux-gnu/debug/RipcordKit.build/Protocol.swift.o",
+    "swiftmodule": "/home/user/ripcord/shell/.build/x86_64-unknown-linux-gnu/debug/RipcordKit.build/Protocol~partial.swiftmodule",
+    "swift-dependencies": "/home/user/ripcord/shell/.build/x86_64-unknown-linux-gnu/debug/RipcordKit.build/Protocol.swiftdeps"
+  },
+  "/home/user/ripcord/shell/Sources/RipcordKit/Wording.swift": {
+    "dependencies": "/home/user/ripcord/shell/.build/x86_64-unknown-linux-gnu/debug/RipcordKit.build/Wording.d",
+    "object": "/home/user/ripcord/shell/.build/x86_64-unknown-linux-gnu/debug/RipcordKit.build/Wording.swift.o",
+    "swiftmodule": "/home/user/ripcord/shell/.build/x86_64-unknown-linux-gnu/debug/RipcordKit.build/Wording~partial.swiftmodule",
+    "swift-dependencies": "/home/user/ripcord/shell/.build/x86_64-unknown-linux-gnu/debug/RipcordKit.build/Wording.swiftdeps"
+  }
+}

@@ -5,7 +5,7 @@ use ripcord_core::{
     Action, Clock, Confirmer, Driver, Effect, Element, Eyes, Hands, InstantPlanner, Keymap, Mark, Mode,
     Outcome, PlannedAction, Policy, RiskClass, Role, Session, Source, Target, UiSnapshot, UtteranceId,
 };
-use ripcord_mac::ax::MacEyes;
+use ripcord_mac::ax::{Limits, MacEyes};
 use ripcord_mac::input::MacHands;
 use ripcord_mac::watch::Watcher;
 use ripcord_mac::{apps, input, perm};
@@ -197,7 +197,9 @@ fn describe(e: &Element) -> String {
 
 fn snapshot(args: &[String], labels_only: bool) -> Result<(), String> {
     need_accessibility()?;
-    let mut eyes = MacEyes::new(Policy::default().excluded_apps);
+    // A one-shot command reads a window from a cold process, which blows the engine's 30 ms
+    // budget and would show a cut-off window. Nobody is waiting on a running task here.
+    let mut eyes = MacEyes::with_limits(Policy::default().excluded_apps, Limits::patient());
     let snap = match option(args, "--app") {
         Some(bundle) => eyes.snapshot_pid(pid_of(bundle)?),
         None => eyes.fresh(),
@@ -348,7 +350,7 @@ fn run_command(args: &[String]) -> Result<(), String> {
     let mode = parse_mode(args)?;
     need_accessibility()?;
     let policy = Policy::default();
-    let mut eyes = MacEyes::new(policy.excluded_apps.clone());
+    let mut eyes = MacEyes::with_limits(policy.excluded_apps.clone(), Limits::patient());
     let before = eyes.frontmost_app();
 
     // Which app to work in. Background mode can work in an app that is not in front.
@@ -373,6 +375,7 @@ fn run_command(args: &[String]) -> Result<(), String> {
     let hands = MacHands::new(eyes.live());
     // In drive mode, your own mouse or keyboard stops Ripcord at once.
     let watcher = if mode == Mode::Drive {
+        ripcord_mac::interactive_thread();
         Some(Watcher::start(vec![hands.halt_flag()])?)
     } else {
         None

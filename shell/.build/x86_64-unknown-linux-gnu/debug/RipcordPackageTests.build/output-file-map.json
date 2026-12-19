@@ -1,0 +1,11 @@
+{
+  "": {
+    "swift-dependencies": "/home/user/ripcord/shell/.build/x86_64-unknown-linux-gnu/debug/RipcordPackageTests.build/master.swiftdeps"
+  },
+  "/home/user/ripcord/shell/.build/x86_64-unknown-linux-gnu/debug/RipcordPackageTests.derived/runner.swift": {
+    "dependencies": "/home/user/ripcord/shell/.build/x86_64-unknown-linux-gnu/debug/RipcordPackageTests.build/runner.d",
+    "object": "/home/user/ripcord/shell/.build/x86_64-unknown-linux-gnu/debug/RipcordPackageTests.build/runner.swift.o",
+    "swiftmodule": "/home/user/ripcord/shell/.build/x86_64-unknown-linux-gnu/debug/RipcordPackageTests.build/runner~partial.swiftmodule",
+    "swift-dependencies": "/home/user/ripcord/shell/.build/x86_64-unknown-linux-gnu/debug/RipcordPackageTests.build/runner.swiftdeps"
+  }
+}
