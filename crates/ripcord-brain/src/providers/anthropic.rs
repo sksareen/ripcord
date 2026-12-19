@@ -165,7 +165,9 @@ impl ChatModel for AnthropicModel {
 async fn run(config: &AnthropicConfig, request: &ChatRequest, sink: StreamSink) {
     let client = match Client::from_env() {
         Ok(client) => client,
-        Err(_) => return sink.fail("no Anthropic credentials found; set ANTHROPIC_API_KEY"),
+        Err(_) => {
+            return sink.fail("no Anthropic credentials found; run `ant auth login` or set ANTHROPIC_API_KEY")
+        }
     };
     let params = build_params(config, request);
     let mut stream = match client.beta().messages().create_stream(params).accumulate().await {

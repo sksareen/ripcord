@@ -4,6 +4,13 @@
 mod bench;
 #[cfg(target_os = "macos")]
 mod mac;
+// The parts below do not need a Mac, so they are built and tested everywhere.
+#[cfg_attr(not(target_os = "macos"), allow(dead_code))]
+mod models;
+#[cfg_attr(not(target_os = "macos"), allow(dead_code))]
+mod run;
+#[cfg_attr(not(target_os = "macos"), allow(dead_code))]
+mod words;
 
 #[cfg(target_os = "macos")]
 fn main() -> std::process::ExitCode {

@@ -1,6 +1,6 @@
 [package]
 name = "ripcord-cli"
-description = "The ripcord command: check permissions, look at the screen, run instant commands"
+description = "The ripcord command: check permissions, look at the screen, do what you ask"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
@@ -10,9 +10,22 @@ repository.workspace = true
 name = "ripcord"
 path = "src/main.rs"
 
+[features]
+default = ["local-models", "claude", "openai"]
+# Models served on this machine by Ollama or LM Studio.
+local-models = ["ripcord-brain/openai"]
+# Claude through the Anthropic API.
+claude = ["ripcord-brain/anthropic"]
+# Hosted OpenAI-compatible servers, which need HTTPS.
+openai = ["local-models", "ripcord-brain/openai-tls"]
+
 [dependencies]
+ripcord-brain.workspace = true
 ripcord-core.workspace = true
 serde_json.workspace = true
+
+[dev-dependencies]
+ripcord-fakes.workspace = true
 
 [target.'cfg(target_os = "macos")'.dependencies]
 ripcord-mac = { path = "../ripcord-mac" }

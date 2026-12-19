@@ -12,14 +12,17 @@ ripcord-core.workspace = true
 serde.workspace = true
 serde_json.workspace = true
 tokio = { version = "1", features = ["rt"], optional = true }
-ureq = { version = "3", default-features = false, features = ["rustls"], optional = true }
+ureq = { version = "3", default-features = false, optional = true }
 
 [dev-dependencies]
 ripcord-fakes.workspace = true
 
 [features]
 default = []
-# OpenAI-compatible servers (Ollama, LM Studio, llama.cpp, vLLM, OpenAI) over blocking HTTP.
+# OpenAI-compatible servers on plain HTTP: Ollama, LM Studio, llama.cpp and vLLM on this machine
+# or the local network. No TLS and no C code to build.
 openai = ["dep:ureq"]
+# The same over HTTPS, for hosted servers such as OpenAI itself.
+openai-tls = ["openai", "ureq/rustls"]
 # Claude through the official Anthropic SDK.
 anthropic = ["dep:anthropic", "dep:tokio"]

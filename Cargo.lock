@@ -1693,7 +1693,9 @@ dependencies = [
 name = "ripcord-cli"
 version = "0.0.1"
 dependencies = [
+ "ripcord-brain",
  "ripcord-core",
+ "ripcord-fakes",
  "ripcord-mac",
  "serde_json",
 ]

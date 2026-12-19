@@ -112,9 +112,13 @@ pub fn parse_line(raw: &str) -> Line {
 
 /// Collects streamed text and hands back whole lines. A command is never read before its line
 /// is complete: `click 1` may be the start of `click 12`.
+///
+/// Local reasoning models write their thinking into the reply between `<think>` and `</think>`.
+/// Those lines are dropped here, so thinking aloud is never mistaken for a plan.
 #[derive(Debug, Default, Clone)]
 pub struct LineBuffer {
     buf: String,
+    thinking: bool,
 }
 
 impl LineBuffer {
@@ -124,16 +128,47 @@ impl LineBuffer {
 
     /// The next complete line, without its line ending.
     pub fn next_line(&mut self) -> Option<String> {
-        let end = self.buf.find('\n')?;
-        let line = self.buf[..end].trim_end_matches('\r').to_string();
-        self.buf.drain(..=end);
-        Some(line)
+        loop {
+            let end = self.buf.find('\n')?;
+            let line = self.buf[..end].trim_end_matches('\r').to_string();
+            self.buf.drain(..=end);
+            if let Some(line) = self.outside_thinking(line) {
+                return Some(line);
+            }
+        }
     }
 
     /// The stream is over: whatever is left is the last line.
     pub fn finish(&mut self) -> Option<String> {
         let rest = std::mem::take(&mut self.buf);
-        (!rest.trim().is_empty()).then_some(rest)
+        self.outside_thinking(rest).filter(|l| !l.trim().is_empty())
+    }
+
+    /// The part of a line that is not inside a thinking block, if any.
+    fn outside_thinking(&mut self, line: String) -> Option<String> {
+        let mut rest = line.as_str();
+        let mut kept = String::new();
+        loop {
+            if self.thinking {
+                let (_, after) = rest.split_once("</think>")?;
+                self.thinking = false;
+                rest = after;
+            } else {
+                match rest.split_once("<think>") {
+                    Some((before, after)) => {
+                        kept.push_str(before);
+                        self.thinking = true;
+                        rest = after;
+                    }
+                    None => {
+                        kept.push_str(rest);
+                        break;
+                    }
+                }
+            }
+        }
+        // A line that was nothing but thinking is not an empty command line.
+        (kept.len() == line.len() || !kept.trim().is_empty()).then_some(kept)
     }
 }
 
@@ -622,5 +657,18 @@ mod tests {
         assert_eq!(buf.next_line(), None);
         assert_eq!(buf.finish().as_deref(), Some("done"));
         assert_eq!(buf.finish(), None);
+    }
+
+    #[test]
+    fn thinking_aloud_is_not_part_of_the_plan() {
+        let mut buf = LineBuffer::default();
+        buf.push("<think>\nThe user wants to click 3.\nclick 99\n</think>\n\nclick 3\n");
+        buf.push("<think>hmm</think>key enter\n<think>unfinished");
+        let mut lines = Vec::new();
+        while let Some(line) = buf.next_line() {
+            lines.push(line);
+        }
+        lines.extend(buf.finish());
+        assert_eq!(lines, ["", "click 3", "key enter"]);
     }
 }
