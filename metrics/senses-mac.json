@@ -1,13 +1,13 @@
 {
   "actions": {
-    "drive_mode": "not requested (run with --drive)",
+    "drive_mode": "skipped: the mouse or keyboard was used 3.5 s ago",
     "results": [
       {
         "action": "focus the text area (click)",
         "app": "TextEdit",
-        "call_ms": 0.813,
+        "call_ms": 0.161,
         "call_ok": true,
-        "effect_seen_after_ms": 4.153,
+        "effect_seen_after_ms": 2.637,
         "effect_verified": true,
         "failure": null,
         "mode": "background"
@@ -15,9 +15,9 @@
       {
         "action": "select all (cmd+a)",
         "app": "TextEdit",
-        "call_ms": 47.334,
+        "call_ms": 13.912,
         "call_ok": true,
-        "effect_seen_after_ms": 47.334,
+        "effect_seen_after_ms": 13.912,
         "effect_verified": true,
         "failure": null,
         "mode": "background"
@@ -25,9 +25,9 @@
       {
         "action": "type a sentence",
         "app": "TextEdit",
-        "call_ms": 34.824,
+        "call_ms": 2.994,
         "call_ok": true,
-        "effect_seen_after_ms": 41.3,
+        "effect_seen_after_ms": 44.043,
         "effect_verified": true,
         "failure": null,
         "mode": "background"
@@ -35,9 +35,9 @@
       {
         "action": "select all, then type over it",
         "app": "TextEdit",
-        "call_ms": 0.022,
+        "call_ms": 0.023,
         "call_ok": true,
-        "effect_seen_after_ms": 0.022,
+        "effect_seen_after_ms": 0.023,
         "effect_verified": true,
         "failure": null,
         "mode": "background"
@@ -45,7 +45,7 @@
       {
         "action": "typed text replaced the selection",
         "app": "TextEdit",
-        "call_ms": 2.062,
+        "call_ms": 0.905,
         "call_ok": true,
         "effect_seen_after_ms": null,
         "effect_verified": false,
@@ -55,9 +55,9 @@
       {
         "action": "scroll down",
         "app": "TextEdit",
-        "call_ms": 1.459,
+        "call_ms": 1.94,
         "call_ok": true,
-        "effect_seen_after_ms": 35.057,
+        "effect_seen_after_ms": 13.615,
         "effect_verified": true,
         "failure": null,
         "mode": "background"
@@ -65,9 +65,9 @@
       {
         "action": "press All Clear",
         "app": "Calculator",
-        "call_ms": 6.595,
+        "call_ms": 14.085,
         "call_ok": true,
-        "effect_seen_after_ms": 19.661,
+        "effect_seen_after_ms": 38.607,
         "effect_verified": true,
         "failure": null,
         "mode": "background"
@@ -75,9 +75,9 @@
       {
         "action": "press 7",
         "app": "Calculator",
-        "call_ms": 13.147,
+        "call_ms": 8.45,
         "call_ok": true,
-        "effect_seen_after_ms": 13.147,
+        "effect_seen_after_ms": 8.45,
         "effect_verified": true,
         "failure": null,
         "mode": "background"
@@ -85,9 +85,9 @@
       {
         "action": "press Add",
         "app": "Calculator",
-        "call_ms": 4.279,
+        "call_ms": 1.823,
         "call_ok": true,
-        "effect_seen_after_ms": 4.279,
+        "effect_seen_after_ms": 1.823,
         "effect_verified": true,
         "failure": null,
         "mode": "background"
@@ -95,9 +95,9 @@
       {
         "action": "press 5",
         "app": "Calculator",
-        "call_ms": 3.922,
+        "call_ms": 2.871,
         "call_ok": true,
-        "effect_seen_after_ms": 3.922,
+        "effect_seen_after_ms": 2.872,
         "effect_verified": true,
         "failure": null,
         "mode": "background"
@@ -105,9 +105,9 @@
       {
         "action": "press Equals",
         "app": "Calculator",
-        "call_ms": 25.37,
+        "call_ms": 20.882,
         "call_ok": true,
-        "effect_seen_after_ms": 43.41,
+        "effect_seen_after_ms": 33.82,
         "effect_verified": true,
         "failure": null,
         "mode": "background"
@@ -115,7 +115,7 @@
       {
         "action": "select bravo.txt (text field)",
         "app": "Finder",
-        "call_ms": 0.276,
+        "call_ms": 0.126,
         "call_ok": true,
         "effect_seen_after_ms": null,
         "effect_verified": false,
@@ -125,9 +125,9 @@
       {
         "action": "press All Clear",
         "app": "Calculator",
-        "call_ms": 4.727,
+        "call_ms": 2.708,
         "call_ok": true,
-        "effect_seen_after_ms": 16.668,
+        "effect_seen_after_ms": 10.448,
         "effect_verified": true,
         "failure": null,
         "mode": "background"
@@ -135,9 +135,9 @@
       {
         "action": "press 1",
         "app": "Calculator",
-        "call_ms": 9.47,
+        "call_ms": 7.47,
         "call_ok": true,
-        "effect_seen_after_ms": 9.47,
+        "effect_seen_after_ms": 7.47,
         "effect_verified": true,
         "failure": null,
         "mode": "background"
@@ -145,9 +145,9 @@
       {
         "action": "press Add",
         "app": "Calculator",
-        "call_ms": 3.019,
+        "call_ms": 1.789,
         "call_ok": true,
-        "effect_seen_after_ms": 3.02,
+        "effect_seen_after_ms": 1.789,
         "effect_verified": true,
         "failure": null,
         "mode": "background"
@@ -155,9 +155,9 @@
       {
         "action": "press 1",
         "app": "Calculator",
-        "call_ms": 2.483,
+        "call_ms": 2.863,
         "call_ok": true,
-        "effect_seen_after_ms": 2.483,
+        "effect_seen_after_ms": 2.863,
         "effect_verified": true,
         "failure": null,
         "mode": "background"
@@ -165,9 +165,9 @@
       {
         "action": "press Equals",
         "app": "Calculator",
-        "call_ms": 12.916,
+        "call_ms": 13.127,
         "call_ok": true,
-        "effect_seen_after_ms": 26.236,
+        "effect_seen_after_ms": 26.217,
         "effect_verified": true,
         "failure": null,
         "mode": "background"
@@ -187,25 +187,59 @@
       "pass": true,
       "target_ms": 150.0,
       "text_in_to_action_done": {
-        "best_ms": 20.59,
+        "best_ms": 25.229,
         "n": 50,
-        "p50_ms": 35.936,
-        "p95_ms": 41.601,
-        "worst_ms": 47.545
+        "p50_ms": 30.672,
+        "p95_ms": 35.302,
+        "worst_ms": 36.1
       },
       "text_in_to_action_issued": {
-        "best_ms": 17.384,
+        "best_ms": 19.272,
         "n": 50,
-        "p50_ms": 29.593,
-        "p95_ms": 35.562,
-        "worst_ms": 40.031
+        "p50_ms": 27.812,
+        "p95_ms": 32.431,
+        "worst_ms": 33.077
       },
       "text_in_to_request_finished": {
-        "best_ms": 33.958,
+        "best_ms": 34.68,
         "n": 50,
-        "p50_ms": 52.951,
-        "p95_ms": 67.564,
-        "worst_ms": 73.421
+        "p50_ms": 39.019,
+        "p95_ms": 43.699,
+        "worst_ms": 44.674
+      },
+      "trials": 50
+    },
+    {
+      "app": "TextEdit",
+      "commands": [
+        "type a",
+        "select all"
+      ],
+      "failed": 0,
+      "mode": "background",
+      "note": "Each command begins with a fresh accessibility read of the window (the reuse window is waited out). Action done means the call into the app returned.",
+      "pass": true,
+      "target_ms": 150.0,
+      "text_in_to_action_done": {
+        "best_ms": 8.306,
+        "n": 50,
+        "p50_ms": 16.181,
+        "p95_ms": 19.447,
+        "worst_ms": 19.532
+      },
+      "text_in_to_action_issued": {
+        "best_ms": 8.132,
+        "n": 50,
+        "p50_ms": 15.2,
+        "p95_ms": 16.29,
+        "worst_ms": 16.367
+      },
+      "text_in_to_request_finished": {
+        "best_ms": 17.678,
+        "n": 50,
+        "p50_ms": 26.419,
+        "p95_ms": 29.177,
+        "worst_ms": 44.999
       },
       "trials": 50
     }
@@ -218,15 +252,15 @@
         "n": 2000,
         "p50_ms": 0.002,
         "p95_ms": 0.002,
-        "worst_ms": 0.008
+        "worst_ms": 0.028
       },
       "click item number 499": {
         "best_ms": 0.018,
         "instant": true,
         "n": 2000,
-        "p50_ms": 0.018,
-        "p95_ms": 0.02,
-        "worst_ms": 0.036
+        "p50_ms": 0.019,
+        "p95_ms": 0.019,
+        "worst_ms": 0.025
       },
       "please type hello world": {
         "best_ms": 0.0,
@@ -234,7 +268,7 @@
         "n": 2000,
         "p50_ms": 0.0,
         "p95_ms": 0.0,
-        "worst_ms": 0.001
+        "worst_ms": 0.002
       },
       "scroll down": {
         "best_ms": 0.0,
@@ -242,7 +276,7 @@
         "n": 2000,
         "p50_ms": 0.0,
         "p95_ms": 0.0,
-        "worst_ms": 0.006
+        "worst_ms": 0.047
       },
       "summarize this page": {
         "best_ms": 0.0,
@@ -250,7 +284,7 @@
         "n": 2000,
         "p50_ms": 0.0,
         "p95_ms": 0.0,
-        "worst_ms": 0.003
+        "worst_ms": 0.001
       }
     },
     "what": "grammar only, text to action, against a 500-element screen"
@@ -259,7 +293,7 @@
     "chip": "Apple M2",
     "macos": "26.5.2"
   },
-  "measured_at_unix": 1797656741,
+  "measured_at_unix": 1797661480,
   "notes": [],
   "permissions": {
     "accessibility": true,
@@ -269,34 +303,34 @@
   },
   "physical_input_to_freeze": {
     "event_timestamp_to_callback": {
-      "best_ms": 0.197,
+      "best_ms": 0.441,
       "n": 100,
-      "p50_ms": 0.416,
-      "p95_ms": 0.782,
-      "worst_ms": 1.759
+      "p50_ms": 0.802,
+      "p95_ms": 0.882,
+      "worst_ms": 2.015
     },
     "lost": 0,
     "pass": false,
     "post_to_frozen": {
-      "best_ms": 0.256,
+      "best_ms": 0.504,
       "n": 100,
-      "p50_ms": 0.621,
-      "p95_ms": 5.445,
-      "worst_ms": 32.383
+      "p50_ms": 0.933,
+      "p95_ms": 1.527,
+      "worst_ms": 23.241
     },
     "proxy": "The events are posted by software at the HID tap, not by a real mouse or keyboard. Hardware adds its own path (USB or Bluetooth, the driver) before this point, which this does not measure.",
     "session_handle_only": {
       "best_ms": 0.0,
       "n": 100,
       "p50_ms": 0.001,
-      "p95_ms": 0.004,
-      "worst_ms": 0.02
+      "p95_ms": 0.001,
+      "worst_ms": 0.011
     },
     "tagged_events_ignored_check": 0,
     "target_ms": 20.0,
     "trials": 100,
     "trials_over_target": 1,
-    "user_idle_seconds_at_end": 0.004252084,
+    "user_idle_seconds_at_end": 0.019740542,
     "what": "untagged synthetic pointer event posted, to session frozen"
   },
   "schema": 1,
@@ -305,83 +339,87 @@
       {
         "app": "Finder",
         "bounded": {
-          "cut_short": "time budget of 30 ms reached after visiting 149 elements",
-          "elements_kept": 45,
-          "elements_visited": 149,
+          "cut_short": "time budget of 30 ms reached after visiting 258 elements",
+          "elements_kept": 117,
+          "elements_visited": 258,
           "limits": "default: 30 ms walk budget",
           "time": {
-            "best_ms": 30.123,
+            "best_ms": 30.121,
             "n": 5,
-            "p50_ms": 30.147,
-            "p95_ms": 30.163,
-            "worst_ms": 30.163
+            "p50_ms": 30.164,
+            "p95_ms": 30.173,
+            "worst_ms": 30.173
           },
           "window_lookup_ms": 0.036
         },
         "bundle_id": "com.apple.finder",
-        "first_read_in_process_ms": 30.123,
-        "first_read_window_lookup_ms": 0.034,
+        "first_read_in_process_ms": 30.151,
+        "first_read_window_lookup_ms": 0.058,
         "was_running": true,
         "whole_window": {
           "cut_short": null,
-          "elements_kept": 87,
-          "elements_visited": 334,
+          "elements_kept": 146,
+          "elements_visited": 347,
           "limits": "patient: 1500 ms walk budget",
           "roles": {
             "AXMenuButton": 2,
-            "button": 13,
-            "row": 12,
+            "button": 18,
+            "image": 1,
+            "row": 31,
             "tab": 4,
-            "text": 13,
-            "text_field": 42,
+            "text": 71,
+            "text_field": 18,
             "window": 1
           },
           "time": {
-            "best_ms": 74.474,
+            "best_ms": 38.531,
             "n": 3,
-            "p50_ms": 76.466,
-            "p95_ms": 77.125,
-            "worst_ms": 77.125
+            "p50_ms": 39.448,
+            "p95_ms": 50.934,
+            "worst_ms": 50.934
           }
         }
       },
       {
         "app": "Safari",
         "bounded": {
-          "cut_short": "time budget of 30 ms reached after visiting 17 elements",
-          "elements_kept": 8,
-          "elements_visited": 17,
+          "cut_short": "time budget of 30 ms reached after visiting 266 elements",
+          "elements_kept": 130,
+          "elements_visited": 266,
           "limits": "default: 30 ms walk budget",
           "time": {
-            "best_ms": 8.654,
+            "best_ms": 30.121,
             "n": 5,
-            "p50_ms": 10.803,
-            "p95_ms": 32.65,
-            "worst_ms": 32.65
+            "p50_ms": 34.954,
+            "p95_ms": 47.237,
+            "worst_ms": 47.237
           },
-          "window_lookup_ms": 0.201
+          "window_lookup_ms": 0.059
         },
         "bundle_id": "com.apple.Safari",
-        "first_read_in_process_ms": 12.541,
-        "first_read_window_lookup_ms": 0.068,
+        "first_read_in_process_ms": 30.784,
+        "first_read_window_lookup_ms": 0.099,
         "was_running": false,
         "whole_window": {
           "cut_short": null,
-          "elements_kept": 15,
-          "elements_visited": 25,
+          "elements_kept": 131,
+          "elements_visited": 267,
           "limits": "patient: 1500 ms walk budget",
           "roles": {
+            "AXHeading": 1,
             "AXMenuButton": 1,
-            "button": 12,
-            "text_field": 1,
+            "button": 32,
+            "link": 18,
+            "text": 57,
+            "text_field": 21,
             "window": 1
           },
           "time": {
-            "best_ms": 8.929,
+            "best_ms": 25.807,
             "n": 3,
-            "p50_ms": 11.762,
-            "p95_ms": 12.8,
-            "worst_ms": 12.8
+            "p50_ms": 35.067,
+            "p95_ms": 51.031,
+            "worst_ms": 51.031
           }
         }
       },
@@ -393,17 +431,17 @@
           "elements_visited": 12,
           "limits": "default: 30 ms walk budget",
           "time": {
-            "best_ms": 2.539,
+            "best_ms": 1.923,
             "n": 5,
-            "p50_ms": 2.818,
-            "p95_ms": 6.681,
-            "worst_ms": 6.681
+            "p50_ms": 2.017,
+            "p95_ms": 2.786,
+            "worst_ms": 2.786
           },
-          "window_lookup_ms": 0.099
+          "window_lookup_ms": 0.025
         },
         "bundle_id": "com.apple.TextEdit",
-        "first_read_in_process_ms": 4.474,
-        "first_read_window_lookup_ms": 0.117,
+        "first_read_in_process_ms": 2.226,
+        "first_read_window_lookup_ms": 0.032,
         "was_running": false,
         "whole_window": {
           "cut_short": null,
@@ -419,11 +457,11 @@
             "window": 1
           },
           "time": {
-            "best_ms": 2.511,
+            "best_ms": 1.854,
             "n": 3,
-            "p50_ms": 2.659,
-            "p95_ms": 19.276,
-            "worst_ms": 19.276
+            "p50_ms": 1.878,
+            "p95_ms": 1.904,
+            "worst_ms": 1.904
           }
         }
       },
@@ -432,25 +470,25 @@
         "bounded": {
           "cut_short": null,
           "elements_kept": 28,
-          "elements_visited": 37,
+          "elements_visited": 36,
           "limits": "default: 30 ms walk budget",
           "time": {
-            "best_ms": 10.388,
+            "best_ms": 10.494,
             "n": 5,
-            "p50_ms": 12.236,
-            "p95_ms": 17.056,
-            "worst_ms": 17.056
+            "p50_ms": 11.77,
+            "p95_ms": 12.766,
+            "worst_ms": 12.766
           },
-          "window_lookup_ms": 0.026
+          "window_lookup_ms": 0.039
         },
         "bundle_id": "com.apple.calculator",
-        "first_read_in_process_ms": 12.734,
-        "first_read_window_lookup_ms": 0.043,
-        "was_running": true,
+        "first_read_in_process_ms": 12.647,
+        "first_read_window_lookup_ms": 0.057,
+        "was_running": false,
         "whole_window": {
           "cut_short": null,
           "elements_kept": 28,
-          "elements_visited": 37,
+          "elements_visited": 36,
           "limits": "patient: 1500 ms walk budget",
           "roles": {
             "button": 25,
@@ -458,38 +496,38 @@
             "window": 1
           },
           "time": {
-            "best_ms": 9.82,
+            "best_ms": 10.261,
             "n": 3,
-            "p50_ms": 9.838,
-            "p95_ms": 10.108,
-            "worst_ms": 10.108
+            "p50_ms": 10.831,
+            "p95_ms": 15.187,
+            "worst_ms": 15.187
           }
         }
       },
       {
         "app": "System Settings",
         "bounded": {
-          "cut_short": "time budget of 30 ms reached after visiting 12 elements",
-          "elements_kept": 3,
-          "elements_visited": 12,
+          "cut_short": "time budget of 30 ms reached after visiting 101 elements",
+          "elements_kept": 51,
+          "elements_visited": 101,
           "limits": "default: 30 ms walk budget",
           "time": {
-            "best_ms": 31.313,
+            "best_ms": 30.213,
             "n": 5,
-            "p50_ms": 31.835,
-            "p95_ms": 121.804,
-            "worst_ms": 121.804
+            "p50_ms": 32.703,
+            "p95_ms": 40.9,
+            "worst_ms": 40.9
           },
-          "window_lookup_ms": 0.263
+          "window_lookup_ms": 0.045
         },
         "bundle_id": "com.apple.systempreferences",
-        "first_read_in_process_ms": 33.013,
-        "first_read_window_lookup_ms": 0.145,
+        "first_read_in_process_ms": 32.188,
+        "first_read_window_lookup_ms": 0.059,
         "was_running": false,
         "whole_window": {
           "cut_short": null,
           "elements_kept": 75,
-          "elements_visited": 156,
+          "elements_visited": 157,
           "limits": "patient: 1500 ms walk budget",
           "roles": {
             "AXMenuButton": 2,
@@ -500,33 +538,33 @@
             "window": 1
           },
           "time": {
-            "best_ms": 29.369,
+            "best_ms": 26.837,
             "n": 3,
-            "p50_ms": 56.203,
-            "p95_ms": 63.306,
-            "worst_ms": 63.306
+            "p50_ms": 32.218,
+            "p95_ms": 51.739,
+            "worst_ms": 51.739
           }
         }
       },
       {
         "app": "Notes",
         "bounded": {
-          "cut_short": "time budget of 30 ms reached after visiting 115 elements",
-          "elements_kept": 65,
-          "elements_visited": 115,
+          "cut_short": "time budget of 30 ms reached after visiting 114 elements",
+          "elements_kept": 64,
+          "elements_visited": 114,
           "limits": "default: 30 ms walk budget",
           "time": {
-            "best_ms": 30.144,
+            "best_ms": 30.074,
             "n": 5,
-            "p50_ms": 30.162,
-            "p95_ms": 30.194,
-            "worst_ms": 30.194
+            "p50_ms": 30.138,
+            "p95_ms": 30.47,
+            "worst_ms": 30.47
           },
-          "window_lookup_ms": 0.041
+          "window_lookup_ms": 0.03
         },
         "bundle_id": "com.apple.Notes",
-        "first_read_in_process_ms": 30.083,
-        "first_read_window_lookup_ms": 0.032,
+        "first_read_in_process_ms": 30.164,
+        "first_read_window_lookup_ms": 0.057,
         "was_running": false,
         "whole_window": {
           "cut_short": null,
@@ -543,61 +581,95 @@
             "window": 1
           },
           "time": {
-            "best_ms": 56.885,
+            "best_ms": 52.165,
             "n": 3,
-            "p50_ms": 59.159,
-            "p95_ms": 74.09,
-            "worst_ms": 74.09
+            "p50_ms": 52.653,
+            "p95_ms": 72.181,
+            "worst_ms": 72.181
           }
         }
       },
       {
         "app": "Terminal",
-        "skipped": "no window",
-        "was_running": true
+        "bounded": {
+          "cut_short": null,
+          "elements_kept": 7,
+          "elements_visited": 11,
+          "limits": "default: 30 ms walk budget",
+          "time": {
+            "best_ms": 1.178,
+            "n": 5,
+            "p50_ms": 1.267,
+            "p95_ms": 1.346,
+            "worst_ms": 1.346
+          },
+          "window_lookup_ms": 0.053
+        },
+        "bundle_id": "com.apple.Terminal",
+        "first_read_in_process_ms": 1.282,
+        "first_read_window_lookup_ms": 0.031,
+        "was_running": false,
+        "whole_window": {
+          "cut_short": null,
+          "elements_kept": 7,
+          "elements_visited": 11,
+          "limits": "patient: 1500 ms walk budget",
+          "roles": {
+            "button": 4,
+            "text": 1,
+            "text_field": 1,
+            "window": 1
+          },
+          "time": {
+            "best_ms": 1.266,
+            "n": 3,
+            "p50_ms": 1.336,
+            "p95_ms": 1.348,
+            "worst_ms": 1.348
+          }
+        }
       },
       {
         "app": "Preview",
         "bounded": {
-          "cut_short": null,
-          "elements_kept": 29,
-          "elements_visited": 39,
+          "cut_short": "time budget of 30 ms reached after visiting 184 elements",
+          "elements_kept": 105,
+          "elements_visited": 184,
           "limits": "default: 30 ms walk budget",
           "time": {
-            "best_ms": 6.797,
+            "best_ms": 30.117,
             "n": 5,
-            "p50_ms": 7.566,
-            "p95_ms": 12.502,
-            "worst_ms": 12.502
+            "p50_ms": 30.266,
+            "p95_ms": 46.85,
+            "worst_ms": 46.85
           },
-          "window_lookup_ms": 0.027
+          "window_lookup_ms": 0.107
         },
         "bundle_id": "com.apple.Preview",
-        "first_read_in_process_ms": 6.497,
-        "first_read_window_lookup_ms": 0.048,
-        "was_running": false,
+        "first_read_in_process_ms": 30.249,
+        "first_read_window_lookup_ms": 0.105,
+        "was_running": true,
         "whole_window": {
           "cut_short": null,
-          "elements_kept": 29,
-          "elements_visited": 39,
+          "elements_kept": 127,
+          "elements_visited": 328,
           "limits": "patient: 1500 ms walk budget",
           "roles": {
-            "AXColorWell": 2,
-            "AXMenuButton": 3,
-            "AXPopUpButton": 1,
+            "AXMenuButton": 2,
             "AXRadioGroup": 1,
-            "button": 14,
-            "checkbox": 5,
-            "tab": 1,
-            "text": 1,
+            "button": 10,
+            "checkbox": 3,
+            "link": 12,
+            "tab": 2,
+            "text": 96,
             "window": 1
           },
           "time": {
-            "best_ms": 6.412,
+            "best_ms": 75.385,
             "n": 3,
-            "p50_ms": 6.83,
-            "p95_ms": 8.304,
-            "worst_ms": 8.304
+            "p50_ms": 93.86,
+            "p95_ms": 223.794,
+            "worst_ms": 223.794
           }
         }
       },
@@ -605,41 +677,41 @@
         "app": "Calendar",
         "bounded": {
           "cut_short": null,
-          "elements_kept": 81,
-          "elements_visited": 125,
+          "elements_kept": 79,
+          "elements_visited": 119,
           "limits": "default: 30 ms walk budget",
           "time": {
-            "best_ms": 25.233,
+            "best_ms": 21.262,
             "n": 5,
-            "p50_ms": 26.489,
-            "p95_ms": 37.331,
-            "worst_ms": 37.331
+            "p50_ms": 23.738,
+            "p95_ms": 37.846,
+            "worst_ms": 37.846
           },
-          "window_lookup_ms": 0.051
+          "window_lookup_ms": 0.076
         },
         "bundle_id": "com.apple.iCal",
-        "first_read_in_process_ms": 30.093,
-        "first_read_window_lookup_ms": 0.06,
+        "first_read_in_process_ms": 24.144,
+        "first_read_window_lookup_ms": 0.039,
         "was_running": false,
         "whole_window": {
           "cut_short": null,
-          "elements_kept": 81,
-          "elements_visited": 125,
+          "elements_kept": 79,
+          "elements_visited": 119,
           "limits": "patient: 1500 ms walk budget",
           "roles": {
             "AXGrid": 2,
             "AXPopUpButton": 1,
             "button": 52,
             "tab": 8,
-            "text": 17,
+            "text": 15,
             "window": 1
           },
           "time": {
-            "best_ms": 19.903,
+            "best_ms": 19.639,
             "n": 3,
-            "p50_ms": 20.586,
-            "p95_ms": 20.762,
-            "worst_ms": 20.762
+            "p50_ms": 19.655,
+            "p95_ms": 20.007,
+            "worst_ms": 20.007
           }
         }
       },
@@ -651,17 +723,17 @@
           "elements_visited": 13,
           "limits": "default: 30 ms walk budget",
           "time": {
-            "best_ms": 1.843,
+            "best_ms": 1.211,
             "n": 5,
-            "p50_ms": 2.006,
-            "p95_ms": 22.567,
-            "worst_ms": 22.567
+            "p50_ms": 1.237,
+            "p95_ms": 4.617,
+            "worst_ms": 4.617
           },
-          "window_lookup_ms": 0.041
+          "window_lookup_ms": 0.218
         },
         "bundle_id": "com.apple.Music",
-        "first_read_in_process_ms": 3.831,
-        "first_read_window_lookup_ms": 0.049,
+        "first_read_in_process_ms": 1.413,
+        "first_read_window_lookup_ms": 0.059,
         "was_running": false,
         "whole_window": {
           "cut_short": null,
@@ -675,11 +747,11 @@
             "window": 1
           },
           "time": {
-            "best_ms": 1.452,
+            "best_ms": 1.259,
             "n": 3,
-            "p50_ms": 1.524,
-            "p95_ms": 2.039,
-            "worst_ms": 2.039
+            "p50_ms": 1.373,
+            "p95_ms": 1.421,
+            "worst_ms": 1.421
           }
         }
       }
