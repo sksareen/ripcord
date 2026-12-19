@@ -41,6 +41,8 @@ struct Context {
     seen: Arc<AtomicBool>,
     halt: Vec<Arc<AtomicBool>>,
     synthetic: Arc<AtomicU64>,
+    /// Until this moment on the [`uptime_ns`] clock, only a new key press or click counts.
+    quiet_until: Arc<AtomicU64>,
     tap: RefCell<Option<CFRetained<CFMachPort>>>,
 }
 
@@ -76,6 +78,18 @@ unsafe extern "C-unwind" fn on_event(
         ctx.synthetic.fetch_add(1, Ordering::Relaxed);
         return event.as_ptr();
     }
+    // The tail of a gesture the user made to start or release work: the key coming back up, the
+    // pointer drifting off the button. A new press is deliberate and always counts.
+    let press = matches!(
+        kind,
+        CGEventType::KeyDown
+            | CGEventType::LeftMouseDown
+            | CGEventType::RightMouseDown
+            | CGEventType::OtherMouseDown
+    );
+    if !press && now < ctx.quiet_until.load(Ordering::Relaxed) {
+        return event.as_ptr();
+    }
     let kind = match kind {
         CGEventType::MouseMoved
         | CGEventType::LeftMouseDragged
@@ -105,6 +119,7 @@ pub struct Watcher {
     events: Receiver<PhysicalInput>,
     seen: Arc<AtomicBool>,
     synthetic: Arc<AtomicU64>,
+    quiet_until: Arc<AtomicU64>,
     run_loop: Option<LoopHandle>,
     thread: Option<JoinHandle<()>>,
 }
@@ -120,7 +135,8 @@ impl Watcher {
         let seen = Arc::new(AtomicBool::new(false));
         let synthetic = Arc::new(AtomicU64::new(0));
         let (ready_tx, ready_rx) = mpsc::channel::<Result<LoopHandle, String>>();
-        let (seen_in, synthetic_in) = (seen.clone(), synthetic.clone());
+        let quiet_until = Arc::new(AtomicU64::new(0));
+        let (seen_in, synthetic_in, quiet_in) = (seen.clone(), synthetic.clone(), quiet_until.clone());
 
         let thread = std::thread::Builder::new()
             .name("ripcord-watch".into())
@@ -130,6 +146,7 @@ impl Watcher {
                     seen: seen_in,
                     halt,
                     synthetic: synthetic_in,
+                    quiet_until: quiet_in,
                     tap: RefCell::new(None),
                 }));
                 let mask: u64 = [1u32, 2, 3, 4, 5, 6, 7, 10, 11, 12, 22, 25, 26, 27]
@@ -185,6 +202,7 @@ impl Watcher {
                 events,
                 seen,
                 synthetic,
+                quiet_until,
                 run_loop: Some(run_loop),
                 thread: Some(thread),
             }),
@@ -208,6 +226,14 @@ impl Watcher {
     pub fn clear(&self) {
         while self.events.try_recv().is_ok() {}
         self.seen.store(false, Ordering::SeqCst);
+    }
+
+    /// For this long, let movement, scrolling and released keys and buttons pass unseen. A key
+    /// press or a click still counts. For the moment after the user starts or releases work by
+    /// hand, when the rest of that gesture is still arriving.
+    pub fn quiet_for(&self, tail: Duration) {
+        let until = uptime_ns().saturating_add(u64::try_from(tail.as_nanos()).unwrap_or(u64::MAX));
+        self.quiet_until.store(until, Ordering::Relaxed);
     }
 
     /// How many of Ripcord's own (tagged) events passed through the tap.

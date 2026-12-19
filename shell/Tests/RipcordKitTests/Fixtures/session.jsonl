@@ -1,0 +1,123 @@
+{"from":"client","msg":{"text":"too early","type":"text","v":1}}
+{"from":"engine","msg":{"message":"say hello first","type":"error","v":1}}
+{"from":"client","msg":{"client":"golden","type":"hello","v":1}}
+{"from":"engine","msg":{"engine":"ripcord 0.0.1","mode":"drive","type":"welcome","v":1}}
+{"from":"client","msg":{"text":"scroll down","type":"text","v":1}}
+{"from":"engine","msg":{"is_final":true,"text":"scroll down","type":"transcript","utterance":1,"v":1}}
+{"from":"engine","msg":{"at_ms":0,"mark":"speech_end","type":"mark","utterance":1,"v":1}}
+{"from":"engine","msg":{"phase":"planning","type":"phase","v":1}}
+{"from":"engine","msg":{"at_ms":0,"mark":"first_action_issued","type":"mark","utterance":1,"v":1}}
+{"from":"engine","msg":{"action":{"action":{"do":"scroll","dx":0.0,"dy":-300.0},"id":1,"seen_rev":1,"utterance":1,"why":"scroll down"},"type":"acting","v":1}}
+{"from":"engine","msg":{"phase":"acting","type":"phase","v":1}}
+{"from":"engine","msg":{"at_ms":30,"mark":"first_action_done","type":"mark","utterance":1,"v":1}}
+{"from":"engine","msg":{"phase":"planning","type":"phase","v":1}}
+{"from":"engine","msg":{"at_ms":30,"mark":"finished","type":"mark","utterance":1,"v":1}}
+{"from":"engine","msg":{"ok":true,"summary":"","type":"finished","utterance":1,"v":1}}
+{"from":"engine","msg":{"phase":"idle","type":"phase","v":1}}
+{"from":"client","msg":{"text":"archive the first message","type":"text","v":1}}
+{"from":"engine","msg":{"is_final":true,"text":"archive the first message","type":"transcript","utterance":2,"v":1}}
+{"from":"engine","msg":{"at_ms":30,"mark":"speech_end","type":"mark","utterance":2,"v":1}}
+{"from":"engine","msg":{"phase":"planning","type":"phase","v":1}}
+{"from":"engine","msg":{"at_ms":30,"mark":"first_action_issued","type":"mark","utterance":2,"v":1}}
+{"from":"engine","msg":{"action":{"action":{"button":"left","count":1,"do":"click","target":{"fingerprint":6243754692802588421,"id":3,"kind":"element"}},"id":2,"seen_rev":1,"utterance":2},"seen":{"bounds":{"h":24.0,"w":300.0,"x":0.0,"y":40.0},"label":"Alice: Lunch tomorrow?","role":"row"},"type":"acting","v":1}}
+{"from":"engine","msg":{"phase":"acting","type":"phase","v":1}}
+{"from":"engine","msg":{"at_ms":60,"mark":"first_action_done","type":"mark","utterance":2,"v":1}}
+{"from":"engine","msg":{"phase":"planning","type":"phase","v":1}}
+{"from":"engine","msg":{"action":{"action":{"button":"left","count":1,"do":"click","target":{"fingerprint":8310982568773746955,"id":6,"kind":"element"}},"id":3,"seen_rev":1,"utterance":2},"seen":{"bounds":{"h":24.0,"w":80.0,"x":320.0,"y":40.0},"label":"Archive","role":"button"},"type":"acting","v":1}}
+{"from":"engine","msg":{"phase":"acting","type":"phase","v":1}}
+{"from":"engine","msg":{"phase":"planning","type":"phase","v":1}}
+{"from":"engine","msg":{"at_ms":90,"mark":"finished","type":"mark","utterance":2,"v":1}}
+{"from":"engine","msg":{"ok":true,"summary":"Archived the first message","type":"finished","utterance":2,"v":1}}
+{"from":"engine","msg":{"phase":"idle","type":"phase","v":1}}
+{"from":"client","msg":{"text":"send bob an email about lunch","type":"text","v":1}}
+{"from":"engine","msg":{"is_final":true,"text":"send bob an email about lunch","type":"transcript","utterance":3,"v":1}}
+{"from":"engine","msg":{"at_ms":90,"mark":"speech_end","type":"mark","utterance":3,"v":1}}
+{"from":"engine","msg":{"phase":"planning","type":"phase","v":1}}
+{"from":"engine","msg":{"at_ms":90,"mark":"first_action_issued","type":"mark","utterance":3,"v":1}}
+{"from":"engine","msg":{"action":{"action":{"button":"left","count":1,"do":"click","target":{"fingerprint":7833025897734339629,"id":8,"kind":"element"}},"id":5,"seen_rev":3,"utterance":3},"seen":{"bounds":{"h":24.0,"w":300.0,"x":0.0,"y":200.0},"label":"To","role":"text_field"},"type":"acting","v":1}}
+{"from":"engine","msg":{"phase":"acting","type":"phase","v":1}}
+{"from":"engine","msg":{"at_ms":120,"mark":"first_action_done","type":"mark","utterance":3,"v":1}}
+{"from":"engine","msg":{"phase":"planning","type":"phase","v":1}}
+{"from":"engine","msg":{"action":{"action":{"do":"type_text","text":"bob@example.com"},"id":6,"seen_rev":3,"utterance":3},"type":"acting","v":1}}
+{"from":"engine","msg":{"phase":"acting","type":"phase","v":1}}
+{"from":"engine","msg":{"phase":"planning","type":"phase","v":1}}
+{"from":"engine","msg":{"action":{"action":{"button":"left","count":1,"do":"click","target":{"fingerprint":2379817815808902640,"id":9,"kind":"element"}},"id":7,"seen_rev":3,"utterance":3},"seen":{"bounds":{"h":24.0,"w":300.0,"x":0.0,"y":230.0},"label":"Subject","role":"text_field"},"type":"acting","v":1}}
+{"from":"engine","msg":{"phase":"acting","type":"phase","v":1}}
+{"from":"engine","msg":{"phase":"planning","type":"phase","v":1}}
+{"from":"engine","msg":{"action":{"action":{"do":"type_text","text":"Lunch"},"id":8,"seen_rev":3,"utterance":3},"type":"acting","v":1}}
+{"from":"engine","msg":{"phase":"acting","type":"phase","v":1}}
+{"from":"engine","msg":{"phase":"planning","type":"phase","v":1}}
+{"from":"engine","msg":{"action":{"action":{"button":"left","count":1,"do":"click","target":{"fingerprint":15253677904799322977,"id":10,"kind":"element"}},"id":9,"seen_rev":3,"utterance":3},"seen":{"bounds":{"h":60.0,"w":300.0,"x":0.0,"y":260.0},"label":"Body","role":"text_field"},"type":"acting","v":1}}
+{"from":"engine","msg":{"phase":"acting","type":"phase","v":1}}
+{"from":"engine","msg":{"phase":"planning","type":"phase","v":1}}
+{"from":"engine","msg":{"action":{"action":{"do":"type_text","text":"Noon works."},"id":10,"seen_rev":3,"utterance":3},"type":"acting","v":1}}
+{"from":"engine","msg":{"phase":"acting","type":"phase","v":1}}
+{"from":"engine","msg":{"phase":"planning","type":"phase","v":1}}
+{"from":"engine","msg":{"action":{"action":{"button":"left","count":1,"do":"click","target":{"fingerprint":9797466247954232875,"id":11,"kind":"element"}},"id":11,"seen_rev":3,"utterance":3},"class":"send","reason":"review before this send action","seen":{"bounds":{"h":24.0,"w":80.0,"x":0.0,"y":330.0},"label":"Send","role":"button"},"type":"confirm_request","unrequested":false,"v":1}}
+{"from":"engine","msg":{"phase":"awaiting_confirm","type":"phase","v":1}}
+{"from":"client","msg":{"allow":true,"id":11,"type":"confirm","v":1}}
+{"from":"engine","msg":{"action":{"action":{"button":"left","count":1,"do":"click","target":{"fingerprint":9797466247954232875,"id":11,"kind":"element"}},"id":11,"seen_rev":3,"utterance":3},"seen":{"bounds":{"h":24.0,"w":80.0,"x":0.0,"y":330.0},"label":"Send","role":"button"},"type":"acting","v":1}}
+{"from":"engine","msg":{"phase":"acting","type":"phase","v":1}}
+{"from":"engine","msg":{"phase":"planning","type":"phase","v":1}}
+{"from":"engine","msg":{"at_ms":300,"mark":"finished","type":"mark","utterance":3,"v":1}}
+{"from":"engine","msg":{"ok":true,"summary":"Sent the email to Bob","type":"finished","utterance":3,"v":1}}
+{"from":"engine","msg":{"phase":"idle","type":"phase","v":1}}
+{"from":"client","msg":{"text":"delete the message from bob","type":"text","v":1}}
+{"from":"engine","msg":{"is_final":true,"text":"delete the message from bob","type":"transcript","utterance":4,"v":1}}
+{"from":"engine","msg":{"at_ms":300,"mark":"speech_end","type":"mark","utterance":4,"v":1}}
+{"from":"engine","msg":{"phase":"planning","type":"phase","v":1}}
+{"from":"engine","msg":{"at_ms":300,"mark":"first_action_issued","type":"mark","utterance":4,"v":1}}
+{"from":"engine","msg":{"action":{"action":{"button":"left","count":1,"do":"click","target":{"fingerprint":6437199314828160306,"id":4,"kind":"element"}},"id":13,"seen_rev":10,"utterance":4},"seen":{"bounds":{"h":24.0,"w":300.0,"x":0.0,"y":70.0},"label":"Bob: Invoice 1042","role":"row"},"type":"acting","v":1}}
+{"from":"engine","msg":{"phase":"acting","type":"phase","v":1}}
+{"from":"engine","msg":{"at_ms":330,"mark":"first_action_done","type":"mark","utterance":4,"v":1}}
+{"from":"engine","msg":{"phase":"planning","type":"phase","v":1}}
+{"from":"engine","msg":{"action":{"action":{"button":"left","count":1,"do":"click","target":{"fingerprint":11572411049795096636,"id":7,"kind":"element"}},"id":14,"seen_rev":10,"utterance":4},"class":"delete","reason":"review before this delete action","seen":{"bounds":{"h":24.0,"w":80.0,"x":410.0,"y":40.0},"label":"Delete","role":"button"},"type":"confirm_request","unrequested":false,"v":1}}
+{"from":"engine","msg":{"phase":"awaiting_confirm","type":"phase","v":1}}
+{"from":"client","msg":{"allow":false,"id":14,"type":"confirm","v":1}}
+{"from":"engine","msg":{"action":{"action":{"button":"left","count":1,"do":"click","target":{"fingerprint":11572411049795096636,"id":7,"kind":"element"}},"id":14,"seen_rev":10,"utterance":4},"reason":"declined","seen":{"bounds":{"h":24.0,"w":80.0,"x":410.0,"y":40.0},"label":"Delete","role":"button"},"type":"refused","v":1}}
+{"from":"engine","msg":{"at_ms":330,"mark":"finished","type":"mark","utterance":4,"v":1}}
+{"from":"engine","msg":{"ok":false,"summary":"declined","type":"finished","utterance":4,"v":1}}
+{"from":"engine","msg":{"phase":"idle","type":"phase","v":1}}
+{"from":"client","msg":{"text":"fill in my password","type":"text","v":1}}
+{"from":"engine","msg":{"is_final":true,"text":"fill in my password","type":"transcript","utterance":5,"v":1}}
+{"from":"engine","msg":{"at_ms":330,"mark":"speech_end","type":"mark","utterance":5,"v":1}}
+{"from":"engine","msg":{"phase":"planning","type":"phase","v":1}}
+{"from":"engine","msg":{"at_ms":330,"mark":"first_action_issued","type":"mark","utterance":5,"v":1}}
+{"from":"engine","msg":{"action":{"action":{"button":"left","count":1,"do":"click","target":{"fingerprint":11379679685585398650,"id":12,"kind":"element"}},"id":15,"seen_rev":11,"utterance":5},"seen":{"bounds":{"h":24.0,"w":300.0,"x":0.0,"y":370.0},"label":"Account Password","role":"secure_text_field"},"type":"acting","v":1}}
+{"from":"engine","msg":{"phase":"acting","type":"phase","v":1}}
+{"from":"engine","msg":{"at_ms":360,"mark":"first_action_done","type":"mark","utterance":5,"v":1}}
+{"from":"engine","msg":{"phase":"planning","type":"phase","v":1}}
+{"from":"engine","msg":{"action":{"action":{"do":"type_text","text":"hunter2"},"id":16,"seen_rev":11,"utterance":5},"reason":"password actions are not allowed","type":"refused","v":1}}
+{"from":"engine","msg":{"at_ms":360,"mark":"finished","type":"mark","utterance":5,"v":1}}
+{"from":"engine","msg":{"ok":false,"summary":"password actions are not allowed","type":"finished","utterance":5,"v":1}}
+{"from":"engine","msg":{"phase":"idle","type":"phase","v":1}}
+{"from":"client","msg":{"text":"book me a flight","type":"text","v":1}}
+{"from":"engine","msg":{"is_final":true,"text":"book me a flight","type":"transcript","utterance":6,"v":1}}
+{"from":"engine","msg":{"at_ms":360,"mark":"speech_end","type":"mark","utterance":6,"v":1}}
+{"from":"engine","msg":{"phase":"planning","type":"phase","v":1}}
+{"from":"engine","msg":{"at_ms":360,"mark":"finished","type":"mark","utterance":6,"v":1}}
+{"from":"engine","msg":{"ok":false,"summary":"The demo desktop only knows how to archive, delete, email and scroll","type":"finished","utterance":6,"v":1}}
+{"from":"engine","msg":{"phase":"idle","type":"phase","v":1}}
+{"from":"client","msg":{"mode":"guide","type":"set_mode","v":1}}
+{"from":"engine","msg":{"engine":"ripcord 0.0.1","mode":"guide","type":"welcome","v":1}}
+{"from":"client","msg":{"text":"how do I archive a message?","type":"text","v":1}}
+{"from":"engine","msg":{"is_final":true,"text":"how do I archive a message?","type":"transcript","utterance":7,"v":1}}
+{"from":"engine","msg":{"at_ms":360,"mark":"speech_end","type":"mark","utterance":7,"v":1}}
+{"from":"engine","msg":{"phase":"planning","type":"phase","v":1}}
+{"from":"engine","msg":{"at_ms":360,"mark":"first_action_issued","type":"mark","utterance":7,"v":1}}
+{"from":"engine","msg":{"action":{"action":{"do":"annotate","note":"Select the message first","target":{"fingerprint":6437199314828160306,"id":4,"kind":"element"}},"id":17,"seen_rev":12,"utterance":7},"seen":{"bounds":{"h":24.0,"w":300.0,"x":0.0,"y":70.0},"label":"Bob: Invoice 1042","role":"row"},"type":"annotate","v":1}}
+{"from":"engine","msg":{"phase":"acting","type":"phase","v":1}}
+{"from":"engine","msg":{"at_ms":390,"mark":"first_action_done","type":"mark","utterance":7,"v":1}}
+{"from":"engine","msg":{"phase":"planning","type":"phase","v":1}}
+{"from":"engine","msg":{"action":{"action":{"do":"annotate","note":"Then click Archive","target":{"fingerprint":8310982568773746955,"id":6,"kind":"element"}},"id":18,"seen_rev":12,"utterance":7},"seen":{"bounds":{"h":24.0,"w":80.0,"x":320.0,"y":40.0},"label":"Archive","role":"button"},"type":"annotate","v":1}}
+{"from":"engine","msg":{"phase":"acting","type":"phase","v":1}}
+{"from":"engine","msg":{"phase":"planning","type":"phase","v":1}}
+{"from":"engine","msg":{"at_ms":420,"mark":"finished","type":"mark","utterance":7,"v":1}}
+{"from":"engine","msg":{"ok":true,"summary":"Shown","type":"finished","utterance":7,"v":1}}
+{"from":"engine","msg":{"phase":"idle","type":"phase","v":1}}
+{"from":"client","msg":{"mode":"drive","type":"set_mode","v":1}}
+{"from":"engine","msg":{"engine":"ripcord 0.0.1","mode":"drive","type":"welcome","v":1}}
+{"from":"client","msg":{"on":true,"type":"listen","v":1}}
+{"from":"engine","msg":{"message":"voice is not connected to this engine yet","type":"error","v":1}}
+{"from":"client","msg":{"type":"resume","v":1}}
+{"from":"client","msg":{"type":"stop","v":1}}

@@ -12,8 +12,8 @@
 use ripcord_core::instant;
 use ripcord_core::protocol::{ClientMsg, Envelope, ServerMsg, PROTOCOL_VERSION};
 use ripcord_core::{
-    Clock, Confirmer, Driver, Event, Eyes, Hands, LogEntry, Mode, PlannedAction, Planner, Policy, RiskClass,
-    Session, Source, UiSnapshot, UtteranceId,
+    Clock, Confirmer, Driver, Event, Eyes, Hands, LogEntry, Mode, Phase, PlannedAction, Planner, Policy,
+    RiskClass, Session, Source, UiSnapshot, UtteranceId,
 };
 use std::io::{self, BufRead, Write};
 use std::sync::mpsc::{self, RecvTimeoutError};
@@ -21,6 +21,10 @@ use std::time::Duration;
 
 /// How long [`serve`] waits for the client before giving the planner another turn.
 const TICK: Duration = Duration::from_millis(5);
+
+/// How long after a message typed or clicked by the user the tail of that gesture is let through.
+/// See [`Touch::settle`].
+pub const SETTLE: Duration = Duration::from_millis(500);
 
 /// A confirmer that never answers on the spot. The answer comes from the client.
 struct AskTheClient;
@@ -83,6 +87,11 @@ impl<E: Eyes, H: Hands, P: Planner, K: Clock> Engine<E, H, P, K> {
 
     pub fn is_frozen(&self) -> bool {
         self.driver.session.is_frozen()
+    }
+
+    /// The session is doing nothing until the client answers a `confirm_request`.
+    pub fn awaits_answer(&self) -> bool {
+        self.driver.session.phase() == Phase::AwaitingConfirm
     }
 
     pub fn mode(&self) -> Mode {
@@ -200,6 +209,11 @@ pub trait Touch {
     fn touched(&mut self, mode: Mode) -> bool;
     /// Nothing is frozen any more: the hands may move again.
     fn lifted(&mut self) {}
+    /// The client just passed on something the user did by hand: Return in a text box, a click
+    /// on Allow. The rest of that gesture follows it (the key comes back up, the pointer drifts),
+    /// and it is not the user taking the controls back. Let that tail through for `tail`; a new
+    /// key press or click must still count.
+    fn settle(&mut self, _tail: Duration) {}
 }
 
 /// For engines with no way to notice physical input, such as tests.
@@ -249,14 +263,18 @@ pub fn serve<E: Eyes, H: Hands, P: Planner, K: Clock>(
 
         // The user's hands come first: a freeze must land before anything else is released.
         if touch.touched(engine.mode()) {
-            if engine.is_busy() {
+            if engine.is_busy() && !engine.awaits_answer() {
                 send(&mut output, engine.physical_input())?;
             } else {
-                // Nothing was running, so there is nothing to freeze.
+                // Nothing was running, so there is nothing to freeze. That includes a request
+                // waiting for an answer: the user needs their hands to give one.
                 touch.lifted();
             }
         }
         if let Some(line) = line.filter(|l| !l.trim().is_empty()) {
+            if by_hand(&line) {
+                touch.settle(SETTLE);
+            }
             let was_frozen = engine.is_frozen();
             send(&mut output, engine.handle_line(&line))?;
             if was_frozen && !engine.is_frozen() {
@@ -268,6 +286,15 @@ pub fn serve<E: Eyes, H: Hands, P: Planner, K: Clock>(
         }
     }
     send(&mut output, engine.stop())
+}
+
+/// True for the messages a client sends because the user typed or clicked something that starts
+/// or releases work.
+fn by_hand(line: &str) -> bool {
+    matches!(
+        serde_json::from_str::<Envelope<ClientMsg>>(line).map(|envelope| envelope.msg),
+        Ok(ClientMsg::Text { .. } | ClientMsg::Confirm { .. } | ClientMsg::Resume)
+    )
 }
 
 fn send(output: &mut impl Write, messages: Vec<ServerMsg>) -> io::Result<()> {
