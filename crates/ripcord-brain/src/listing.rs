@@ -8,6 +8,7 @@
 
 use crate::lang::{Cmd, Ref};
 use ripcord_core::{Action, Element, ElementId, Role, Target, UiSnapshot};
+use std::collections::BTreeMap;
 use std::fmt::Write as _;
 
 /// How much of the screen goes into a prompt.
@@ -45,6 +46,9 @@ pub struct Listing {
     snapshot: UiSnapshot,
     /// Element `n` of the listing is `numbered[n - 1]`.
     numbered: Vec<ElementId>,
+    /// Labels of elements from earlier screens of the same request, for describing steps that
+    /// acted on something since gone (an archived message, a closed dialog).
+    remembered: BTreeMap<ElementId, String>,
 }
 
 impl Listing {
@@ -52,7 +56,19 @@ impl Listing {
         Self {
             numbered: ui.actionable().into_iter().map(|e| e.id).collect(),
             snapshot: ui.clone(),
+            remembered: BTreeMap::new(),
         }
+    }
+
+    /// Describe elements that are no longer on screen by the labels they had.
+    pub fn remembering(mut self, labels: &BTreeMap<ElementId, String>) -> Self {
+        self.remembered = labels.clone();
+        self
+    }
+
+    /// The label of every element in the listing, to remember for later screens.
+    pub fn labels(&self) -> impl Iterator<Item = (ElementId, &str)> {
+        self.elements().map(|(_, e)| (e.id, e.label.as_str()))
     }
 
     /// The snapshot revision this listing describes.
@@ -253,7 +269,10 @@ impl Listing {
         let name = |t: &Target| match t {
             Target::Element { id, .. } => match self.snapshot.element(*id) {
                 Some(e) => quote(&e.label, 60),
-                None => "an element that is no longer on screen".to_string(),
+                None => match self.remembered.get(id) {
+                    Some(label) => format!("{} (no longer on screen)", quote(label, 60)),
+                    None => "an element that is no longer on screen".to_string(),
+                },
             },
             Target::Point { x, y } => format!("at {x:.0} {y:.0}"),
         };
@@ -510,6 +529,11 @@ mod tests {
         assert_eq!(
             listing.describe(&gone),
             "click an element that is no longer on screen"
+        );
+        let earlier = BTreeMap::from([(ElementId(999), "Alice: Lunch tomorrow?".to_string())]);
+        assert_eq!(
+            Listing::of(&ui).remembering(&earlier).describe(&gone),
+            "click \"Alice: Lunch tomorrow?\" (no longer on screen)"
         );
     }
 }

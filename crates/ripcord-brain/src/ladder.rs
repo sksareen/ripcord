@@ -3,7 +3,8 @@
 //! A [`Ladder`] is a list of planners ordered by cost. The usual one is the instant grammar (no
 //! model, microseconds), then a small text model reading the accessibility tree, then a vision
 //! model. A request starts on the first rung. When a rung fails before it has proposed anything,
-//! the request moves up one rung, carrying the reason along as a note. A rung that fails after it
+//! the request moves up one rung. The reason is not passed on: "not an instant command" tells a
+//! model nothing, and a small model reads any note as something to act on. A rung that fails after it
 //! has started acting does not hand over: the next rung would not know what was done. The one
 //! exception is a rung whose first action fails outright. Nothing was done, so the retry goes up.
 
@@ -105,13 +106,7 @@ impl Planner for Ladder {
         loop {
             let poll = self.rungs[climb.rung].1.poll(utterance, ui);
             match poll {
-                PlanPoll::Failed(reason) if !climb.proposed && climb.rung + 1 < self.rungs.len() => {
-                    let from = &self.rungs[climb.rung].0;
-                    let handover = format!("the {from} planner passed this on ({reason})");
-                    climb.request.note = Some(match climb.request.note.take() {
-                        Some(earlier) => format!("{earlier}; {handover}"),
-                        None => handover,
-                    });
+                PlanPoll::Failed(_) if !climb.proposed && climb.rung + 1 < self.rungs.len() => {
                     climb.request.speculative = !climb.finalized;
                     climb.rung += 1;
                     self.served[climb.rung] += 1;

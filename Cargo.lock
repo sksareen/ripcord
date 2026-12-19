@@ -1732,6 +1732,20 @@ dependencies = [
 ]
 
 [[package]]
+name = "ripcord-eval"
+version = "0.0.1"
+dependencies = [
+ "anyhow",
+ "ripcord-bench",
+ "ripcord-brain",
+ "ripcord-core",
+ "ripcord-engine",
+ "ripcord-fakes",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "ripcord-fakes"
 version = "0.0.1"
 dependencies = [

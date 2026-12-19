@@ -295,8 +295,15 @@ pub fn parse(text: &str, ui: &UiSnapshot, keys: &Keymap) -> Instant {
             key(named_key(k).expect("checked by the guard"), "a named key")
         }
 
+        // On a keypad ("click 7" in a calculator) the user means the key, not label 7. A key
+        // labelled with the number wins when there is exactly one; "click number 7" always means
+        // the label.
         ["click" | "press" | "tap", n] if number(n).is_some() => {
-            click_number(number(n).expect("checked by the guard"), ui)
+            let n = number(n).expect("checked by the guard");
+            match click_label(&n.to_string(), ui) {
+                act @ Instant::Action { .. } => act,
+                _ => click_number(n, ui),
+            }
         }
         ["click" | "press" | "tap", "number" | "label", n] if number(n).is_some() => {
             click_number(number(n).expect("checked by the guard"), ui)
@@ -585,6 +592,32 @@ mod tests {
         assert_eq!(clicked("click 5"), 7);
         assert!(not_instant("click 0").contains("no label 0"));
         assert!(not_instant("click 9").contains("no label 9"));
+    }
+
+    #[test]
+    fn a_key_labelled_with_the_number_wins_over_the_numbered_label() {
+        let mut keypad = ui();
+        keypad.elements.push(el(8, Role::Button, "2", 210.0));
+        let parse_on = |text: &str| parse(text, &keypad, &Keymap::mac());
+        let target = |i: Instant| match i {
+            Instant::Action {
+                action:
+                    Action::Click {
+                        target: Target::Element { id, .. },
+                        ..
+                    },
+                ..
+            } => id.0,
+            other => panic!("not a click: {other:?}"),
+        };
+        assert_eq!(target(parse_on("click 2")), 8);
+        assert_eq!(
+            target(parse_on("press two")),
+            8,
+            "spoken numbers match the key's digits"
+        );
+        assert_eq!(target(parse_on("click number 2")), 3);
+        assert_eq!(target(parse_on("click 1")), 2, "no key is labelled 1");
     }
 
     #[test]
