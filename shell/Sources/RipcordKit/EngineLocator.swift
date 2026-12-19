@@ -22,9 +22,29 @@ public enum EngineLocator {
         environment: [String: String] = ProcessInfo.processInfo.environment,
         appExecutable: URL? = Bundle.main.executableURL,
         home: URL = FileManager.default.homeDirectoryForCurrentUser,
+        isSameFile: (URL, URL) -> Bool = EngineLocator.sameFile,
         isExecutable: (String) -> Bool = { FileManager.default.isExecutableFile(atPath: $0) }
     ) -> URL? {
         candidates(environment: environment, appExecutable: appExecutable, home: home)
-            .first { isExecutable($0.path) }
+            .first { place in
+                // On a case-insensitive disk "ripcord" next to the app IS the app ("Ripcord").
+                // Starting it as the engine makes the app start copies of itself without end.
+                if let appExecutable, isSameFile(place, appExecutable) { return false }
+                return isExecutable(place.path)
+            }
+    }
+
+    /// True when both paths name the same file on disk, whatever their spelling.
+    public static func sameFile(_ a: URL, _ b: URL) -> Bool {
+        func identity(_ url: URL) -> (Int, Int)? {
+            let path = url.resolvingSymlinksInPath().path
+            guard let attributes = try? FileManager.default.attributesOfItem(atPath: path),
+                  let device = attributes[.systemNumber] as? Int,
+                  let file = attributes[.systemFileNumber] as? Int
+            else { return nil }
+            return (device, file)
+        }
+        guard let left = identity(a), let right = identity(b) else { return false }
+        return left == right
     }
 }

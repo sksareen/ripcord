@@ -216,6 +216,23 @@ final class AppStateTests: XCTestCase {
         XCTAssertNil(EngineLocator.find(environment: [:], appExecutable: nil, home: home) { _ in false })
     }
 
+    func testTheAppNeverPicksItselfAsTheEngine() throws {
+        // Most Macs use a disk that ignores case, so "ripcord" beside the app is the app itself.
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let app = folder.appendingPathComponent("Ripcord")
+        try Data("#!/bin/sh\n".utf8).write(to: app)
+        try FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: app.path)
+        let home = URL(fileURLWithPath: "/Users/someone")
+
+        XCTAssertTrue(EngineLocator.sameFile(app, app))
+        let found = EngineLocator.find(environment: [:], appExecutable: app, home: home) {
+            $0 == folder.appendingPathComponent("ripcord").path || $0.hasPrefix("/opt/")
+        }
+        XCTAssertEqual(found?.path, "/opt/homebrew/bin/ripcord")
+    }
+
     func testHowTheEngineIsStartedAndWhatIsSaidWhenItStops() {
         XCTAssertEqual(EngineLaunch.arguments(mode: .dryRun, model: nil), ["serve", "--mode", "dry_run"])
         XCTAssertEqual(EngineLaunch.arguments(mode: .guide, model: "  "), ["serve", "--mode", "guide"])
