@@ -11,6 +11,7 @@ repository = "https://github.com/sksareen/ripcord"
 [workspace.dependencies]
 ripcord-core = { path = "crates/ripcord-core" }
 ripcord-fakes = { path = "crates/ripcord-fakes" }
+ripcord-brain = { path = "crates/ripcord-brain" }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 thiserror = "1"

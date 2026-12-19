@@ -15,6 +15,10 @@ Status: foundations. Nothing here controls a real computer yet.
   without a screen.
 - `ripcord-bench`: session replay and a CI gate that fails when the recorded behaviour
   changes.
+- `ripcord-brain`: the planners. A plan language a model writes one command per line, a planner
+  that acts on each line while the reply is still streaming, adapters for Ollama, LM Studio,
+  OpenAI-compatible servers and Claude, and the ladder that tries the cheapest planner first.
+  See `docs/brain.md`.
 
 ## Design principles
 
@@ -41,7 +45,7 @@ The wire protocol is described in `docs/protocol.md`.
 
 - No screen capture, accessibility access, speech input, or input injection.
 - No network transport. The protocol types exist, but no WebSocket or stdio server does.
-- No model adapters. The planner is a trait that tests fill in.
+- No vision planner or pointer model yet. The text planner reads the accessibility tree only.
 - No menu bar app, installer, or signed builds.
 
 ## Roadmap

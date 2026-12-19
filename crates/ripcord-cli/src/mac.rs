@@ -1,9 +1,12 @@
 //! Commands that need a Mac.
 
+use crate::words::role_word;
+use crate::{models, run};
+use ripcord_brain::{BrainConfig, Ladder, StreamingPlanner};
 use ripcord_core::instant;
 use ripcord_core::{
-    Action, Clock, Confirmer, Driver, Effect, Element, Eyes, Hands, InstantPlanner, Keymap, Mark, Mode,
-    Outcome, PlannedAction, Policy, RiskClass, Role, Session, Source, Target, UiSnapshot, UtteranceId,
+    Clock, Confirmer, Driver, Element, Hands, InstantPlanner, Keymap, Mode, Outcome, PlannedAction, Policy,
+    RiskClass, Session, Source, UtteranceId,
 };
 use ripcord_mac::ax::{Limits, MacEyes};
 use ripcord_mac::input::MacHands;
@@ -21,13 +24,21 @@ ripcord: control your Mac by text (voice comes next)
   ripcord doctor                       Check permissions and say what is missing
   ripcord snapshot [--json] [--app ID] What Ripcord can see in the front window
   ripcord labels [--app ID]            The numbered things you can click
-  ripcord do \"<text>\" [--mode M] [--app ID]
-                                       Run one instant command, for example \"scroll down\"
+  ripcord do \"<text>\" [--mode M] [--app ID] [--model NAME]
+                                       Do what the text says. Short commands such as \"scroll down\"
+                                       need no model. Anything longer needs --model.
                                        Modes: dry-run (default), guide, background, drive
   ripcord watch [--seconds N]          Show your own mouse and keyboard events as Ripcord sees them
   ripcord bench-senses [--out FILE]    Measure this Mac and write metrics/senses-mac.json
 
 --app takes a bundle id such as com.apple.TextEdit. Without it, Ripcord uses the app in front.
+
+--model picks what plans the steps. You can also set RIPCORD_MODEL.
+  ollama:qwen3:4b      a model served by Ollama on this Mac. Nothing leaves the machine
+  lmstudio:NAME        a model loaded in LM Studio. Nothing leaves the machine
+  claude               Claude through the Anthropic API (claude:MODEL to pick one)
+  openai:NAME          an OpenAI model. Needs OPENAI_API_KEY
+With claude and openai, the text Ripcord reads from the window is sent to that provider.
 ";
 
 pub fn main() -> ExitCode {
@@ -161,21 +172,6 @@ pub fn pid_of(bundle_id: &str) -> Result<i32, String> {
         .ok_or_else(|| format!("{bundle_id} is not running"))
 }
 
-pub fn role_word(role: &Role) -> String {
-    match role {
-        Role::Button => "button".into(),
-        Role::TextField => "text field".into(),
-        Role::SecureTextField => "password field".into(),
-        Role::Link => "link".into(),
-        Role::MenuItem => "menu item".into(),
-        Role::Checkbox => "checkbox".into(),
-        Role::Tab => "tab".into(),
-        Role::Row => "row".into(),
-        Role::Window => "window".into(),
-        Role::Other(r) => r.trim_start_matches("AX").to_lowercase(),
-    }
-}
-
 fn describe(e: &Element) -> String {
     let name = if e.label.is_empty() {
         "(no label)".to_string()
@@ -285,45 +281,6 @@ impl Confirmer for AskOnTerminal {
     }
 }
 
-fn target_words(target: &Target, ui: &UiSnapshot) -> String {
-    match target {
-        Target::Element { id, .. } => match ui.element(*id) {
-            Some(e) if !e.label.is_empty() => format!("\"{}\" ({})", e.label, role_word(&e.role)),
-            Some(e) => format!("an unlabeled {}", role_word(&e.role)),
-            None => "something that is gone".into(),
-        },
-        Target::Point { x, y } => format!("the point {x:.0}, {y:.0}"),
-    }
-}
-
-pub fn action_words(action: &Action, ui: &UiSnapshot) -> String {
-    match action {
-        Action::Click { target, count, .. } if *count > 1 => {
-            format!("double-click {}", target_words(target, ui))
-        }
-        Action::Click { target, .. } => format!("click {}", target_words(target, ui)),
-        Action::TypeText { text } => format!("type \"{text}\""),
-        Action::Key { chord } => format!("press {chord}"),
-        Action::Scroll { dy, dx, .. } => {
-            let way = if *dy < 0.0 {
-                "down"
-            } else if *dy > 0.0 {
-                "up"
-            } else if *dx < 0.0 {
-                "right"
-            } else {
-                "left"
-            };
-            format!("scroll {way}")
-        }
-        Action::Drag { from, to } => format!("drag {} to {}", target_words(from, ui), target_words(to, ui)),
-        Action::OpenApp { app } => format!("open {app}"),
-        Action::Annotate { note, .. } => format!("point out: {note}"),
-        Action::Wait { ms } => format!("wait {ms} ms"),
-        Action::Done { summary } => format!("done: {summary}"),
-    }
-}
-
 fn parse_mode(args: &[String]) -> Result<Mode, String> {
     Ok(match option(args, "--mode").unwrap_or("dry-run") {
         "dry-run" | "dry_run" | "dry" => Mode::DryRun,
@@ -343,11 +300,16 @@ fn ms(d: Duration) -> String {
 }
 
 fn run_command(args: &[String]) -> Result<(), String> {
-    let text = positional(args, &["--mode", "--app"]).join(" ");
+    let text = positional(args, &["--mode", "--app", "--model"]).join(" ");
     if text.trim().is_empty() {
         return Err("Say what to do, for example: ripcord do \"scroll down\"".into());
     }
     let mode = parse_mode(args)?;
+    let model_name = option(args, "--model")
+        .map(str::to_string)
+        .or_else(|| std::env::var("RIPCORD_MODEL").ok())
+        .filter(|name| !name.trim().is_empty());
+    let chosen = model_name.as_deref().map(models::choose).transpose()?;
     need_accessibility()?;
     let policy = Policy::default();
     let mut eyes = MacEyes::with_limits(policy.excluded_apps.clone(), Limits::patient());
@@ -385,42 +347,48 @@ fn run_command(args: &[String]) -> Result<(), String> {
         inner: hands,
         times: times.clone(),
     };
-    let screen = eyes.snapshot();
+    // The cheapest planner first: the instant grammar, then the model if one was chosen.
+    let mut planner = Ladder::new().rung("instant", InstantPlanner::new(Keymap::mac()));
+    let has_model = chosen.is_some();
+    if let Some(chosen) = chosen {
+        if let Some(provider) = chosen.sends_screen_to {
+            println!("  The text in this window is sent to {provider} to plan the steps.");
+        }
+        let config = BrainConfig {
+            // A dry run touches nothing, so the screen never changes and looking again is
+            // pointless. One model call shows the first steps.
+            max_turns: if mode == Mode::DryRun {
+                1
+            } else {
+                BrainConfig::default().max_turns
+            },
+            ..BrainConfig::default()
+        };
+        let mut text_planner = StreamingPlanner::new(chosen.model, config);
+        text_planner.set_guide(mode == Mode::Guide);
+        planner = planner.rung("model", text_planner);
+    }
     let mut driver = Driver::new(
         Session::new(mode, policy),
         eyes,
         hands,
-        InstantPlanner::new(Keymap::mac()),
+        planner,
         AskOnTerminal,
         WallClock(Instant::now()),
     );
 
     let started = Instant::now();
     driver.feed(instant::event_for(UtteranceId(1), &text, true, Source::Text));
+    let end = run::run_to_end(&mut driver, run::TIME_LIMIT, || {
+        watcher.as_ref().is_some_and(|w| w.seen())
+    });
     let total = started.elapsed();
 
-    let mut ok = None;
-    for effect in driver.effects() {
-        match effect {
-            Effect::Execute { action, mode } => {
-                let verb = if *mode == Mode::DryRun { "would" } else { "→" };
-                println!("  {verb} {}", action_words(&action.action, &screen));
-            }
-            Effect::AskConfirm { action, .. } => {
-                println!("  asked before: {}", action_words(&action.action, &screen))
-            }
-            Effect::Refused { action, reason } => {
-                println!("  refused: {} ({reason})", action_words(&action.action, &screen))
-            }
-            Effect::Finished {
-                ok: done, summary, ..
-            } => ok = Some((*done, summary.clone())),
-            Effect::Mark { mark, at_ms, .. } if *mark != Mark::SpeechEnd => {
-                let _ = at_ms;
-            }
-            _ => {}
-        }
+    let story = run::story(driver.log());
+    for line in &story.lines {
+        println!("  {line}");
     }
+    let ok = story.result;
     for (start, end, outcome) in times.borrow().iter() {
         if let Outcome::Failed { reason } = outcome {
             println!("  it did not work: {reason}");
@@ -447,7 +415,26 @@ fn run_command(args: &[String]) -> Result<(), String> {
                 ms(total)
             )
         }
+        Some((true, summary)) if !summary.is_empty() => println!("Done in {}: {summary}.", ms(total)),
         Some((true, _)) => println!("Done in {}.", ms(total)),
+        Some((false, _)) if end == run::End::TimedOut => {
+            return Err(format!(
+                "Not done: stopped after {} seconds.",
+                run::TIME_LIMIT.as_secs()
+            ))
+        }
+        Some((false, why)) if mode == Mode::DryRun && why.starts_with("no finished plan") => println!(
+            "Dry run, nothing was touched ({}). The steps after these depend on what the screen shows \
+             next. Add --mode background or --mode drive to do it.",
+            ms(total)
+        ),
+        Some((false, why)) if !has_model && why.contains("not an instant command") => {
+            return Err(
+                "Not done: that needs a model to plan it. Add --model, for example --model ollama:qwen3:4b \
+                 (see `ripcord help`)."
+                    .into(),
+            )
+        }
         Some((false, why)) => return Err(format!("Not done: {why}.")),
         None if text.trim().eq_ignore_ascii_case("stop") => println!("Stopped."),
         None => println!("Nothing to do."),

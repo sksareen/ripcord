@@ -147,3 +147,51 @@ spent before the event existed, in the bench creating and posting it, not in the
 The honest gate is timestamp to halt; that needs the bench to record it per trial.
 Instant rows unchanged (Calculator done p50 30.5, worst 41.3 ms; TextEdit 19.6, worst 26.6 ms).
 Snapshot rows unchanged in kind: Finder, System Settings, Notes and Preview are still cut short.
+
+## Phase 2: Brain (planner, router, model adapters)
+
+Started 2026-12-19 03:32 UTC in the cloud, while phase 1's measurements wait for the Mac.
+Checks green at 03:58 UTC (about 26 minutes wall time).
+
+| Swarm / role | Model | Work | Tokens | Tool calls | Wall time |
+| --- | --- | --- | --- | --- | --- |
+| Brain architect (lead) | Fable 5.2 | `ripcord-brain`: plan language, screen listing, prompt, streaming planner, ladder, scripted models, 37 tests; command line wiring (`--model`), run loop and story, 10 tests; `docs/brain.md`; review of the adapters | not measured | about 45 | whole phase |
+| Adapters worker | Sonnet 5.5 | OpenAI-compatible adapter (ureq, SSE parser, loopback server tests) and Claude adapter (official Anthropic SDK), 18 tests | 102,123 | 21 | 4 min 43 s |
+| **Workers total** | | | **102,123** | **21** | |
+
+Running total for workers: 536,103 tokens over phases 0 and 2. Phase 1 ran on the Mac and its
+tokens are logged with its measurements.
+
+Output: 1 new crate, 67 new tests (176 in the workspace), clippy clean with `-D warnings`, merge
+gate unchanged. The macOS command line code was type-checked and linted from Linux with
+`cargo clippy --target aarch64-apple-darwin` (it needs only the Rust standard library for that
+target, no linker), which is how the lead checks Mac code without a Mac from now on.
+
+### Not verified in this phase
+- No real model has been called. The cloud container has no model server and no API key, so both
+  adapters are tested against scripted streams and a loopback HTTP server only.
+- `ripcord do "..." --model` has been type-checked for macOS but not run on a Mac.
+- The prompt has not been tuned against any model. That needs the real-app benchmark.
+
+### Found and fixed in this phase
+- The gate granted "send" permission when the request contained "message" or "email" as a noun.
+  "archive the first message" therefore marked an injected send as requested. The send was still
+  confirmed, but it lost its "you did not ask for this" warning. Words that are also nouns
+  (message, email, post, reply, share, forward, trash, order, checkout) now count only where they
+  read as the thing to do: "message Bob" grants, "the first message" and "go forward" do not.
+- When an instant action failed ("next tab" in an app without tabs), the retry stayed on the
+  instant rung and failed the same way three times. A rung whose first action fails now hands the
+  retry up the ladder.
+
+### Handed to later swarms
+- **Gate (phase 3):** the verb test for permission words is a word-order rule, not grammar. It
+  errs towards not granting, which costs an extra warning on a confirmation, never a missed one.
+- **Brain:** a planner is not told when one of its steps is refused or skipped, so in guide mode
+  the "already done" list can name a step that did not run.
+- **Brain:** cancelling a request is noticed by an adapter only when the next piece of the reply
+  arrives.
+- **Brain:** the vision rung and the pointer model are not built. `click at x y` is already in the
+  plan language for them.
+- **Shell:** the command line prints the story after the request ends. A live view needs the
+  engine service and the protocol.
+
