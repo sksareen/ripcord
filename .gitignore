@@ -2,3 +2,5 @@
 bench/results/
 .DS_Store
 /target-ears
+/shell/.build
+/shell/.swiftpm
