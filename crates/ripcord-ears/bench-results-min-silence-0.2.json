@@ -1,0 +1,619 @@
+{
+  "definitions": {
+    "end_to_final_ms": "Heard{is_final:true} wall time minus wall time the last voiced frame finished arriving",
+    "first_partial_ms": "first Heard{is_final:false} wall time minus wall time the first voiced 20 ms frame finished arriving (paced mode only meaningful)",
+    "rtf_compute": "time spent inside Pipeline::push/finish divided by audio duration"
+  },
+  "files": [
+    {
+      "audio_duration_s": 2.1860625,
+      "expected": "click save",
+      "file": "click_save.wav",
+      "runs": [
+        {
+          "compute_s": 0.502204463,
+          "end_to_final_ms": 509.0,
+          "final_text": "Click Save.",
+          "first_partial_ms": 341.7,
+          "partials": [
+            [
+              341.7,
+              "Click"
+            ],
+            [
+              559.2,
+              "Click Save."
+            ]
+          ],
+          "rtf": 0.22973014861194502,
+          "wall_s": 2.206653
+        },
+        {
+          "compute_s": 0.52707875,
+          "end_to_final_ms": 531.6,
+          "final_text": "Click Save.",
+          "first_partial_ms": 340.5,
+          "partials": [
+            [
+              340.5,
+              "Click"
+            ],
+            [
+              564.5,
+              "Click Save."
+            ]
+          ],
+          "rtf": 0.2411087285930755,
+          "wall_s": 2.207005875
+        },
+        {
+          "compute_s": 0.519688661,
+          "end_to_final_ms": 541.8,
+          "final_text": "Click Save.",
+          "first_partial_ms": 348.5,
+          "partials": [
+            [
+              348.5,
+              "Click"
+            ],
+            [
+              589.2,
+              "Click Save."
+            ]
+          ],
+          "rtf": 0.23772818069016785,
+          "wall_s": 2.207445709
+        },
+        {
+          "compute_s": 0.521884331,
+          "end_to_final_ms": 496.6,
+          "final_text": "Click Save.",
+          "first_partial_ms": 340.5,
+          "partials": [
+            [
+              340.5,
+              "Click"
+            ],
+            [
+              557.1,
+              "Click Save."
+            ]
+          ],
+          "rtf": 0.23873257557823713,
+          "wall_s": 2.200082041
+        },
+        {
+          "compute_s": 0.547167293,
+          "end_to_final_ms": 535.7,
+          "final_text": "Click Save.",
+          "first_partial_ms": 343.4,
+          "partials": [
+            [
+              343.4,
+              "Click"
+            ],
+            [
+              576.2,
+              "Click Save."
+            ]
+          ],
+          "rtf": 0.2502981012665466,
+          "wall_s": 2.207005417
+        }
+      ],
+      "speech_end_s": 1.04,
+      "speech_start_s": 0.5,
+      "summary": {
+        "end_to_final_ms": {
+          "p50": 531.6,
+          "worst": 541.8
+        },
+        "exact_match": 5,
+        "first_partial_ms": {
+          "p50": 341.7,
+          "worst": 348.5
+        },
+        "rtf_compute": {
+          "p50": 0.2387,
+          "worst": 0.2503
+        },
+        "runs": 5
+      }
+    },
+    {
+      "audio_duration_s": 2.0316875,
+      "expected": "go back",
+      "file": "go_back.wav",
+      "runs": [
+        {
+          "compute_s": 0.539505289,
+          "end_to_final_ms": 491.7,
+          "final_text": "Go back.",
+          "first_partial_ms": 274.6,
+          "partials": [
+            [
+              274.6,
+              "Go."
+            ],
+            [
+              723.6,
+              "Go back."
+            ]
+          ],
+          "rtf": 0.2655454094195097,
+          "wall_s": 2.046693625
+        },
+        {
+          "compute_s": 0.565981296,
+          "end_to_final_ms": 509.4,
+          "final_text": "Go back.",
+          "first_partial_ms": 290.5,
+          "partials": [
+            [
+              290.5,
+              "Go."
+            ],
+            [
+              782.3,
+              "Go back."
+            ]
+          ],
+          "rtf": 0.27857694453502324,
+          "wall_s": 2.047200583
+        },
+        {
+          "compute_s": 0.489628712,
+          "end_to_final_ms": 471.6,
+          "final_text": "Go back.",
+          "first_partial_ms": 273.8,
+          "partials": [
+            [
+              273.8,
+              "Go."
+            ],
+            [
+              697.5,
+              "Go back."
+            ]
+          ],
+          "rtf": 0.24099607444550408,
+          "wall_s": 2.046255
+        },
+        {
+          "compute_s": 0.53488933,
+          "end_to_final_ms": 480.4,
+          "final_text": "Go back.",
+          "first_partial_ms": 279.3,
+          "partials": [
+            [
+              279.3,
+              "Go."
+            ],
+            [
+              722.4,
+              "Go back."
+            ]
+          ],
+          "rtf": 0.2632734266465685,
+          "wall_s": 2.047651667
+        },
+        {
+          "compute_s": 0.519271378,
+          "end_to_final_ms": 483.4,
+          "final_text": "Go back.",
+          "first_partial_ms": 292.3,
+          "partials": [
+            [
+              292.3,
+              "Go."
+            ],
+            [
+              753.4,
+              "Go back."
+            ]
+          ],
+          "rtf": 0.25558624443965916,
+          "wall_s": 2.045500875
+        }
+      ],
+      "speech_end_s": 0.96,
+      "speech_start_s": 0.5,
+      "summary": {
+        "end_to_final_ms": {
+          "p50": 483.4,
+          "worst": 509.4
+        },
+        "exact_match": 5,
+        "first_partial_ms": {
+          "p50": 279.3,
+          "worst": 292.3
+        },
+        "rtf_compute": {
+          "p50": 0.2633,
+          "worst": 0.2786
+        },
+        "runs": 5
+      }
+    },
+    {
+      "audio_duration_s": 2.1896875,
+      "expected": "next tab",
+      "file": "next_tab.wav",
+      "runs": [
+        {
+          "compute_s": 0.592074416,
+          "end_to_final_ms": 479.4,
+          "final_text": "Next tab.",
+          "first_partial_ms": 294.2,
+          "partials": [
+            [
+              294.2,
+              "Next."
+            ],
+            [
+              1078.8,
+              "Next tab."
+            ]
+          ],
+          "rtf": 0.27039219797345515,
+          "wall_s": 2.206269625
+        },
+        {
+          "compute_s": 0.705513462,
+          "end_to_final_ms": 555.2,
+          "final_text": "Next tab.",
+          "first_partial_ms": 277.9,
+          "partials": [
+            [
+              277.9,
+              "Next."
+            ],
+            [
+              982.7,
+              "Next tab."
+            ]
+          ],
+          "rtf": 0.3221982415298987,
+          "wall_s": 2.201122541
+        },
+        {
+          "compute_s": 0.61679983,
+          "end_to_final_ms": 525.7,
+          "final_text": "Next tab.",
+          "first_partial_ms": 294.5,
+          "partials": [
+            [
+              294.5,
+              "Next."
+            ],
+            [
+              1125.1,
+              "Next tab."
+            ]
+          ],
+          "rtf": 0.2816839526188098,
+          "wall_s": 2.202322833
+        },
+        {
+          "compute_s": 0.568231835,
+          "end_to_final_ms": 479.5,
+          "final_text": "Next tab.",
+          "first_partial_ms": 296.5,
+          "partials": [
+            [
+              296.5,
+              "Next."
+            ],
+            [
+              1078.5,
+              "Next tab."
+            ]
+          ],
+          "rtf": 0.2595036209504781,
+          "wall_s": 2.205620834
+        },
+        {
+          "compute_s": 0.557677339,
+          "end_to_final_ms": 455.2,
+          "final_text": "Next tab.",
+          "first_partial_ms": 291.8,
+          "partials": [
+            [
+              291.8,
+              "Next."
+            ],
+            [
+              1054.8,
+              "Next tab."
+            ]
+          ],
+          "rtf": 0.25468352858570004,
+          "wall_s": 2.20565275
+        }
+      ],
+      "speech_end_s": 1.1,
+      "speech_start_s": 0.5,
+      "summary": {
+        "end_to_final_ms": {
+          "p50": 479.5,
+          "worst": 555.2
+        },
+        "exact_match": 5,
+        "first_partial_ms": {
+          "p50": 294.2,
+          "worst": 296.5
+        },
+        "rtf_compute": {
+          "p50": 0.2704,
+          "worst": 0.3222
+        },
+        "runs": 5
+      }
+    },
+    {
+      "audio_duration_s": 2.26825,
+      "expected": "scroll down",
+      "file": "scroll_down.wav",
+      "runs": [
+        {
+          "compute_s": 0.591476548,
+          "end_to_final_ms": 449.3,
+          "final_text": "Scroll down.",
+          "first_partial_ms": 315.9,
+          "partials": [
+            [
+              315.9,
+              "Square."
+            ]
+          ],
+          "rtf": 0.2607633849884272,
+          "wall_s": 2.285480042
+        },
+        {
+          "compute_s": 0.491554791,
+          "end_to_final_ms": 372.2,
+          "final_text": "Scroll down.",
+          "first_partial_ms": 306.0,
+          "partials": [
+            [
+              306.0,
+              "Square."
+            ],
+            [
+              1031.8,
+              "Scroll down."
+            ]
+          ],
+          "rtf": 0.21671102876667034,
+          "wall_s": 2.2863665
+        },
+        {
+          "compute_s": 0.478570329,
+          "end_to_final_ms": 371.1,
+          "final_text": "Scroll down.",
+          "first_partial_ms": 284.6,
+          "partials": [
+            [
+              284.6,
+              "Square."
+            ],
+            [
+              909.6,
+              "Scroll down."
+            ]
+          ],
+          "rtf": 0.2109865883390279,
+          "wall_s": 2.287277667
+        },
+        {
+          "compute_s": 0.68269267,
+          "end_to_final_ms": 483.8,
+          "final_text": "Scroll down.",
+          "first_partial_ms": 325.7,
+          "partials": [
+            [
+              325.7,
+              "Square."
+            ]
+          ],
+          "rtf": 0.3009777008707153,
+          "wall_s": 2.286460625
+        },
+        {
+          "compute_s": 0.515870375,
+          "end_to_final_ms": 372.4,
+          "final_text": "Scroll down.",
+          "first_partial_ms": 281.4,
+          "partials": [
+            [
+              281.4,
+              "Square."
+            ],
+            [
+              899.8,
+              "Scroll down."
+            ]
+          ],
+          "rtf": 0.2274310040780337,
+          "wall_s": 2.287255458
+        }
+      ],
+      "speech_end_s": 1.18,
+      "speech_start_s": 0.52,
+      "summary": {
+        "end_to_final_ms": {
+          "p50": 372.4,
+          "worst": 483.8
+        },
+        "exact_match": 5,
+        "first_partial_ms": {
+          "p50": 306.0,
+          "worst": 325.7
+        },
+        "rtf_compute": {
+          "p50": 0.2274,
+          "worst": 0.301
+        },
+        "runs": 5
+      }
+    },
+    {
+      "audio_duration_s": 2.4495625,
+      "expected": "type hello world",
+      "file": "type_hello_world.wav",
+      "runs": [
+        {
+          "compute_s": 0.728869708,
+          "end_to_final_ms": 463.9,
+          "final_text": "Type hello world.",
+          "first_partial_ms": 379.6,
+          "partials": [
+            [
+              379.6,
+              "Type"
+            ],
+            [
+              768.6,
+              "Type hello"
+            ],
+            [
+              1091.5,
+              "Type hello world."
+            ]
+          ],
+          "rtf": 0.2975509741025183,
+          "wall_s": 2.466195209
+        },
+        {
+          "compute_s": 0.855899042,
+          "end_to_final_ms": 577.3,
+          "final_text": "Type hello world.",
+          "first_partial_ms": 313.8,
+          "partials": [
+            [
+              313.8,
+              "Type"
+            ],
+            [
+              504.7,
+              "Type hello"
+            ],
+            [
+              1012.8,
+              "Type hello world."
+            ]
+          ],
+          "rtf": 0.349408942209068,
+          "wall_s": 2.464271625
+        },
+        {
+          "compute_s": 0.769616045,
+          "end_to_final_ms": 494.9,
+          "final_text": "Type hello world.",
+          "first_partial_ms": 322.3,
+          "partials": [
+            [
+              322.3,
+              "Type"
+            ],
+            [
+              547.6,
+              "Type hello"
+            ],
+            [
+              765.0,
+              "Type hello world"
+            ],
+            [
+              1068.2,
+              "Type hello world."
+            ]
+          ],
+          "rtf": 0.31418510244176256,
+          "wall_s": 2.467097333
+        },
+        {
+          "compute_s": 0.72980192,
+          "end_to_final_ms": 441.8,
+          "final_text": "Type hello world.",
+          "first_partial_ms": 313.1,
+          "partials": [
+            [
+              313.1,
+              "Type"
+            ],
+            [
+              508.9,
+              "Type hello"
+            ],
+            [
+              1039.1,
+              "Type hello world."
+            ]
+          ],
+          "rtf": 0.2979315367540122,
+          "wall_s": 2.467895291
+        },
+        {
+          "compute_s": 0.614574121,
+          "end_to_final_ms": 366.4,
+          "final_text": "Type hello world.",
+          "first_partial_ms": 316.7,
+          "partials": [
+            [
+              316.7,
+              "Type"
+            ],
+            [
+              571.4,
+              "Type hello"
+            ],
+            [
+              733.7,
+              "Type hello world"
+            ],
+            [
+              1015.5,
+              "Type hello world."
+            ]
+          ],
+          "rtf": 0.2508913820325058,
+          "wall_s": 2.460832708
+        }
+      ],
+      "speech_end_s": 1.36,
+      "speech_start_s": 0.5,
+      "summary": {
+        "end_to_final_ms": {
+          "p50": 463.9,
+          "worst": 577.3
+        },
+        "exact_match": 5,
+        "first_partial_ms": {
+          "p50": 316.7,
+          "worst": 379.6
+        },
+        "rtf_compute": {
+          "p50": 0.2979,
+          "worst": 0.3494
+        },
+        "runs": 5
+      }
+    }
+  ],
+  "mode": "paced_realtime",
+  "model_load_ms": 1190.0,
+  "models_dir": "~/.subtext/models",
+  "pipeline": {
+    "draft_interval_ms": 200,
+    "lead_in_ms": 300,
+    "min_draft_ms": 250,
+    "stable_partials": true
+  },
+  "runs_per_file": 5,
+  "vad": {
+    "min_silence_s": 0.20000000298023224,
+    "min_speech_s": 0.10000000149011612,
+    "threshold": 0.5
+  }
+}
