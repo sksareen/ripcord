@@ -1,0 +1,18 @@
+[package]
+name = "ripcord-cli"
+description = "The ripcord command: check permissions, look at the screen, run instant commands"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[[bin]]
+name = "ripcord"
+path = "src/main.rs"
+
+[dependencies]
+ripcord-core.workspace = true
+serde_json.workspace = true
+
+[target.'cfg(target_os = "macos")'.dependencies]
+ripcord-mac = { path = "../ripcord-mac" }

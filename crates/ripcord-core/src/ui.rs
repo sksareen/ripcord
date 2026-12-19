@@ -48,6 +48,14 @@ pub enum Role {
     Other(String),
 }
 
+impl Role {
+    /// Read-only content: `Other("text")` and `Other("image")`. Eyes keep these so a planner can
+    /// read the screen, but nobody clicks them by number.
+    pub fn is_content(&self) -> bool {
+        matches!(self, Role::Other(r) if r == "text" || r == "image")
+    }
+}
+
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct Element {
     pub id: ElementId,
@@ -136,12 +144,12 @@ impl UiSnapshot {
     }
 
     /// Elements a user can act on, in reading order. Numbered labels ("click 2") index into this,
-    /// starting at 1.
+    /// starting at 1. Windows, disabled elements and read-only content are left out.
     pub fn actionable(&self) -> Vec<&Element> {
         let mut v: Vec<&Element> = self
             .elements
             .iter()
-            .filter(|e| e.enabled && !matches!(e.role, Role::Window))
+            .filter(|e| e.enabled && !matches!(e.role, Role::Window) && !e.role.is_content())
             .collect();
         v.sort_by(|a, b| {
             (a.bounds.y, a.bounds.x)
