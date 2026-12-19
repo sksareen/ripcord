@@ -138,6 +138,16 @@ worst 655 ms. 35 of 35 finals exact. Model load about 1.1 s. First partials can 
 - Screen Recording permission is missing for the process the bench ran in, so no capture path
   exists yet. Screen capture and live microphone capture move to the next phase.
 
+### Addendum: freeze gate after the QoS change (d521e6c)
+One more run with the watcher at user-interactive QoS and the gate moved to `post_to_halt`.
+Post to hands halted: p50 1.5 ms, p95 4.3 ms, worst 30.7 ms, 1 of 100 over 20 ms. Still **fail**.
+Post to session frozen: p50 1.7 ms, worst 30.7 ms, 1 of 100 over. The outlier is the same trial.
+The event's own timestamp to the tap callback was at most 2.5 ms in all 100, so the 30 ms was
+spent before the event existed, in the bench creating and posting it, not in the watcher.
+The honest gate is timestamp to halt; that needs the bench to record it per trial.
+Instant rows unchanged (Calculator done p50 30.5, worst 41.3 ms; TextEdit 19.6, worst 26.6 ms).
+Snapshot rows unchanged in kind: Finder, System Settings, Notes and Preview are still cut short.
+
 ## Phase 2: Brain (planner, router, model adapters)
 
 Started 2026-12-19 03:32 UTC in the cloud, while phase 1's measurements wait for the Mac.
