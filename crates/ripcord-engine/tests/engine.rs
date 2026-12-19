@@ -445,3 +445,84 @@ fn serve_freezes_on_touch_and_lifts_on_resume() {
     assert!(lifted.load(Ordering::SeqCst));
     assert_eq!(desktop.performed(), 0);
 }
+
+/// The user's hands while a confirmation is on screen: moving whenever `moving` is set, until the
+/// engine says the gesture that answered it is settling.
+struct HandsOnTheMouse {
+    moving: Arc<AtomicBool>,
+    settled: Arc<AtomicUsize>,
+}
+
+impl Touch for HandsOnTheMouse {
+    fn touched(&mut self, _: Mode) -> bool {
+        self.moving.load(Ordering::SeqCst)
+    }
+
+    fn settle(&mut self, _: std::time::Duration) {
+        self.moving.store(false, Ordering::SeqCst);
+        self.settled.fetch_add(1, Ordering::SeqCst);
+    }
+}
+
+#[test]
+fn answering_a_confirmation_by_hand_does_not_freeze() {
+    let (to_engine, mut client_out) = std::io::pipe().unwrap();
+    let (from_engine, engine_out) = std::io::pipe().unwrap();
+    let moving = Arc::new(AtomicBool::new(false));
+    let settled = Arc::new(AtomicUsize::new(0));
+    let hand = moving.clone();
+    let client = std::thread::spawn(move || {
+        let mut lines = BufReader::new(from_engine)
+            .lines()
+            .map(|l| serde_json::from_str::<Value>(&l.unwrap()).unwrap());
+        let mut got = Vec::new();
+        writeln!(
+            client_out,
+            "{}",
+            json!({"v": 1, "type": "hello", "client": "shell"})
+        )
+        .unwrap();
+        writeln!(
+            client_out,
+            "{}",
+            json!({"v": 1, "type": "text", "text": "send the email"})
+        )
+        .unwrap();
+        read_until(&mut lines, &mut got, |m| m["phase"] == "awaiting_confirm");
+        let id = got.iter().find(|m| m["type"] == "confirm_request").unwrap()["action"]["id"].clone();
+        // The pointer travels to the Allow button, and the click is passed on.
+        hand.store(true, Ordering::SeqCst);
+        writeln!(client_out, "{}", json!({"v": 1, "type": "listen", "on": false})).unwrap();
+        read_until(&mut lines, &mut got, |m| m["type"] == "error");
+        writeln!(
+            client_out,
+            "{}",
+            json!({"v": 1, "type": "confirm", "id": id, "allow": true})
+        )
+        .unwrap();
+        // Read to the end of the request: hanging up earlier would break the engine's pipe
+        // while it is still writing.
+        read_until(&mut lines, &mut got, |m| m["phase"] == "idle");
+        got
+    });
+
+    let model = ScriptedModel::replies(vec![whole(
+        "type \"bob@example.com\" in \"To\"\nclick \"Send\"\ndone \"Sent\"\n",
+    )]);
+    let touch = HandsOnTheMouse {
+        moving,
+        settled: settled.clone(),
+    };
+    let (mut engine, desktop, _) = engine(Mode::Drive, model);
+    serve(&mut engine, BufReader::new(to_engine), engine_out, touch).unwrap();
+    let got = client.join().unwrap();
+
+    assert!(got.iter().all(|m| m["phase"] != "frozen"), "{got:#?}");
+    assert!(
+        got.iter().any(|m| m["type"] == "finished" && m["ok"] == true),
+        "{got:#?}"
+    );
+    assert!(desktop.sent().len() == 1);
+    // Once for the typed request, once for the click on Allow.
+    assert_eq!(settled.load(Ordering::SeqCst), 2);
+}

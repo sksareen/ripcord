@@ -222,3 +222,42 @@ target, no linker), which is how the lead checks Mac code without a Mac from now
 - **Engine:** the session log goes to a sink in memory. Writing it to disk for `ripcord-bench
   replay` is not done.
 
+
+## Phase 2: App shell
+
+2026-12-19, 04:08 to 04:27 UTC in the cloud, lead only (Fable 5.2), no workers.
+
+- A demo engine (`cargo run -p ripcord-engine --example demo`) and a recorded conversation
+  (`shell/Tests/RipcordKitTests/Fixtures/session.jsonl`) that covers every message type. A Rust
+  test keeps the recording current; the Swift tests must read every line of it.
+- `shell/`, a Swift package. `RipcordKit` has the protocol types, the engine as a child process
+  and the state the windows draw. It builds and is tested on Linux, so the cloud can check it:
+  22 tests, one of which holds a whole conversation with the demo engine process.
+- `Ripcord`, the AppKit shell: menu bar item, command palette on Control-Option-Space, progress
+  card, confirm card, click-through overlay. A new install starts in guide mode.
+- Engine: a request waiting for an answer is not frozen by the hands that give the answer, and
+  for 500 ms after a typed request, an answer or a resume only a new key press or click counts
+  as the user taking over. This closes the gap handed over from the engine service.
+- CI: an `app` job builds and tests the package on macOS and Linux.
+- 187 Rust tests, 22 Swift tests.
+
+### Not verified
+- The AppKit shell has been compiled, never run. To look at on a Mac: the palette takes typing
+  without activating the app, the previous window has the keyboard back before the engine types,
+  Allow and Don't work on the first click, the overlay lines up on a second display.
+- The watcher's quiet window is Mac-only code, linted from Linux and not run.
+
+### Found on the way
+- The recorded conversation came out with different key order under `cargo test --workspace`
+  than under `-p ripcord-engine`, because another crate turns on a serde_json feature for the
+  whole build. The recorder now sorts keys itself.
+
+### Handed to later swarms
+- **Shell:** the request is sent the moment the palette gives the keyboard back. If the window
+  server is slower than an instant command, the first keys could land in the palette. Measure on
+  a Mac; if it happens, wait for the panel to resign key before sending.
+- **Shell:** no settings window. The model is set with `defaults write app.ripcord.Ripcord model`.
+  No app bundle, icon, login item or signing yet (Launch phase).
+- **Shell:** Allow and Don't are mouse only while the palette does not have the keyboard.
+- **Shell:** voice. The app has no microphone button until the ears are wired into the engine.
+

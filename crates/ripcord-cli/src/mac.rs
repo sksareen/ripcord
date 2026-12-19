@@ -341,6 +341,11 @@ impl Touch for MacTouch {
         self.halt.store(false, Ordering::SeqCst);
         self.watcher.clear();
     }
+
+    fn settle(&mut self, tail: std::time::Duration) {
+        self.watcher.quiet_for(tail);
+        self.lifted();
+    }
 }
 
 /// Be the engine for a client such as the menu bar app. Standard output carries only protocol
