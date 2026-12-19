@@ -271,7 +271,7 @@ fn bench_freeze() -> Result<Value, String> {
     );
     std::thread::sleep(Duration::from_millis(100));
     let (mut end_to_end, mut tap_delay, mut handle) = (Vec::new(), Vec::new(), Vec::new());
-    let mut to_halt = Vec::new();
+    let (mut to_halt, mut stamp_to_halt, mut unstamped) = (Vec::new(), Vec::new(), 0);
     let mut lost = 0;
     for _ in 0..100 {
         if session.is_frozen() {
@@ -302,20 +302,27 @@ fn bench_freeze() -> Result<Value, String> {
                 .halted_at
                 .saturating_duration_since(posted.min(event.seen_at)),
         );
-        if let Some(d) = event.delay {
-            tap_delay.push(d);
+        match event.delay {
+            Some(d) => {
+                tap_delay.push(d);
+                stamp_to_halt.push(d + event.halted_at.saturating_duration_since(event.seen_at));
+            }
+            None => unstamped += 1,
         }
         handle.push(frozen - before);
         std::thread::sleep(Duration::from_millis(15));
     }
     let worst = end_to_end.iter().max().copied().unwrap_or_default();
-    let worst_halt = to_halt.iter().max().copied().unwrap_or_default();
+    let worst_halt = stamp_to_halt.iter().max().copied().unwrap_or_default();
     let complete = lost == 0 && end_to_end.len() == 100;
     Ok(json!({
         "what": "untagged synthetic pointer event posted, to the hands halted and to the session frozen",
-        "gate": "The hands stop when the halt flag is raised: every post checks it first. So the gate is post_to_halt. post_to_frozen also needs a sleeping thread to wake and is reported beside it.",
+        "gate": "The hands stop when the halt flag is raised: every post checks it first. A real mouse or keyboard event is stamped by the system when it arrives, so the gate is event_timestamp_to_halt, per trial. post_to_halt also counts the bench building and posting its event, and post_to_frozen also needs a sleeping thread to wake; both are reported beside it.",
+        "event_timestamp_to_halt": stats(&stamp_to_halt),
+        "halt_trials_over_target": stamp_to_halt.iter().filter(|d| ms(**d) >= 20.0).count(),
+        "unstamped_events": unstamped,
         "post_to_halt": stats(&to_halt),
-        "halt_trials_over_target": to_halt.iter().filter(|d| ms(**d) >= 20.0).count(),
+        "post_to_halt_over_target": to_halt.iter().filter(|d| ms(**d) >= 20.0).count(),
         "proxy": "The events are posted by software at the HID tap, not by a real mouse or keyboard. Hardware adds its own path (USB or Bluetooth, the driver) before this point, which this does not measure.",
         "trials": 100, "lost": lost,
         "post_to_frozen": stats(&end_to_end),
@@ -324,7 +331,7 @@ fn bench_freeze() -> Result<Value, String> {
         "target_ms": 20.0,
         "trials_over_target": end_to_end.iter().filter(|d| ms(**d) >= 20.0).count(),
         "user_idle_seconds_at_end": input::seconds_since_user_input(),
-        "pass": complete && ms(worst_halt) < 20.0,
+        "pass": complete && unstamped == 0 && ms(worst_halt) < 20.0,
         "session_frozen_pass": complete && ms(worst) < 20.0,
         "tagged_events_ignored_check": watcher.synthetic_seen(),
     }))
@@ -763,6 +770,7 @@ pub fn run(args: &[String]) -> Result<(), String> {
     println!("Physical input to freeze (100 trials)");
     let freeze = match bench_freeze() {
         Ok(v) => {
+            println!("  event to hands halted (gate): {}", v["event_timestamp_to_halt"]);
             println!("  post to hands halted: {}", v["post_to_halt"]);
             println!("  post to frozen: {}", v["post_to_frozen"]);
             v
