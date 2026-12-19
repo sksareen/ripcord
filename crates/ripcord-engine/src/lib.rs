@@ -13,7 +13,7 @@ use ripcord_core::instant;
 use ripcord_core::protocol::{ClientMsg, Envelope, ServerMsg, PROTOCOL_VERSION};
 use ripcord_core::{
     Clock, Confirmer, Driver, Event, Eyes, Hands, LogEntry, Mode, PlannedAction, Planner, Policy, RiskClass,
-    Session, Source, UtteranceId,
+    Session, Source, UiSnapshot, UtteranceId,
 };
 use std::io::{self, BufRead, Write};
 use std::sync::mpsc::{self, RecvTimeoutError};
@@ -43,6 +43,8 @@ pub struct Engine<E, H, P, K> {
     next_utterance: u64,
     /// Where finished pieces of the session log go, if anyone wants them.
     log_sink: Option<LogSink>,
+    /// The newest screen in the log, for describing what actions are aimed at.
+    screen: UiSnapshot,
 }
 
 impl<E: Eyes, H: Hands, P: Planner, K: Clock> Engine<E, H, P, K> {
@@ -59,6 +61,7 @@ impl<E: Eyes, H: Hands, P: Planner, K: Clock> Engine<E, H, P, K> {
             greeted: false,
             next_utterance: 1,
             log_sink: None,
+            screen: UiSnapshot::default(),
         }
     }
 
@@ -175,7 +178,14 @@ impl<E: Eyes, H: Hands, P: Planner, K: Clock> Engine<E, H, P, K> {
         if let Some(sink) = self.log_sink.as_mut() {
             entries.iter().for_each(sink);
         }
-        entries.iter().filter_map(ServerMsg::from_log).collect()
+        let mut out = Vec::new();
+        for entry in &entries {
+            if let LogEntry::Snapshot { snapshot } = entry {
+                self.screen = snapshot.clone();
+            }
+            out.extend(ServerMsg::from_log(entry, &self.screen));
+        }
+        out
     }
 }
 

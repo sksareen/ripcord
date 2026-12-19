@@ -79,8 +79,8 @@ fn brief(messages: &[ServerMsg]) -> Vec<String> {
                 ServerMsg::Welcome { mode, .. } => format!("welcome {mode:?}"),
                 ServerMsg::Phase { phase } => format!("phase {phase:?}"),
                 ServerMsg::Transcript { text, .. } => format!("transcript {text}"),
-                ServerMsg::Acting { action } => format!("acting {}", verb(&action.action)),
-                ServerMsg::Annotate { action } => format!("annotate {}", verb(&action.action)),
+                ServerMsg::Acting { action, .. } => format!("acting {}", verb(&action.action)),
+                ServerMsg::Annotate { action, .. } => format!("annotate {}", verb(&action.action)),
                 ServerMsg::ConfirmRequest {
                     class, unrequested, ..
                 } => format!("confirm {class:?} unrequested={unrequested}"),
@@ -185,6 +185,14 @@ fn a_risky_action_waits_for_the_client_to_answer() {
     else {
         panic!("{out:?}")
     };
+    // The client is told what the action is aimed at, so it can say and show it.
+    let Some(ServerMsg::ConfirmRequest { seen: Some(seen), .. }) =
+        out.iter().find(|m| matches!(m, ServerMsg::ConfirmRequest { .. }))
+    else {
+        panic!("{out:?}")
+    };
+    assert_eq!((seen.label.as_str(), &seen.role), ("Send", &Role::Button));
+    assert_eq!(seen.bounds, Rect::new(0.0, 330.0, 80.0, 24.0));
     // Nothing happens, however long the user takes.
     assert!(engine.is_busy() && !engine.wants_tick());
     assert!(engine.tick().is_empty());
@@ -366,6 +374,10 @@ fn serve_speaks_json_lines_and_stops_when_the_client_leaves() {
     assert_eq!(got[0]["type"], "welcome");
     let acting = got.iter().find(|m| m["type"] == "acting").unwrap();
     assert_eq!(acting["action"]["action"]["do"], "scroll");
+    assert!(
+        acting.get("seen").is_none(),
+        "a scroll with no target is aimed at nothing"
+    );
     assert!(got
         .iter()
         .any(|m| m["type"] == "finished" && m["utterance"] == 1 && m["ok"] == true));

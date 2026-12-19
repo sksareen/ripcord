@@ -51,10 +51,10 @@ Until a client has said `hello`, every other message is answered with an `error`
 | `welcome` | `engine` (string), `mode` (Mode) | Reply to `hello` and to `set_mode`. Gives the engine name and the mode now in force. |
 | `phase` | `phase` (Phase) | The session phase changed. |
 | `transcript` | `utterance` (UtteranceId), `text` (string), `is_final` (bool) | Speech or typed text. Partials reuse the utterance id. |
-| `acting` | `action` (PlannedAction) | An action was released to the hands. |
-| `annotate` | `action` (PlannedAction) | Draw this on the overlay. |
-| `confirm_request` | `action` (PlannedAction), `class` (RiskClass), `unrequested` (bool), `reason` (string) | The user must allow or refuse this action. |
-| `refused` | `action` (PlannedAction), `reason` (string) | The gate or the user turned the action down. |
+| `acting` | `action` (PlannedAction), `seen` (Seen, optional) | An action was released to the hands. |
+| `annotate` | `action` (PlannedAction), `seen` (Seen, optional) | Draw this on the overlay. |
+| `confirm_request` | `action` (PlannedAction), `seen` (Seen, optional), `class` (RiskClass), `unrequested` (bool), `reason` (string) | The user must allow or refuse this action. |
+| `refused` | `action` (PlannedAction), `seen` (Seen, optional), `reason` (string) | The gate or the user turned the action down. |
 | `finished` | `utterance` (UtteranceId), `ok` (bool), `summary` (string) | The request ended. |
 | `mark` | `utterance` (UtteranceId), `mark` (Mark), `at_ms` (u64) | A point on the latency timeline of one request. |
 | `error` | `message` (string) | A protocol or engine error. The text is free-form. |
@@ -70,6 +70,15 @@ Until a client has said `hello`, every other message is answered with an `error`
 {"v": 1, "type": "finished", "utterance": 1, "ok": true, "summary": "Deleted the draft."}
 {"v": 1, "type": "mark", "utterance": 1, "mark": "speech_end", "at_ms": 1820}
 {"v": 1, "type": "error", "message": "malformed message"}
+```
+
+`Seen` is the element the action is aimed at, as it was on screen at that moment: `label`
+(string), `role` (Role) and `bounds` (`x`, `y`, `w`, `h` in screen points). It is what a client
+uses to say "Click Send" and to draw on the right spot. It is omitted when the action has no
+element target. The screen itself is never sent.
+
+```json
+{"v": 1, "type": "annotate", "action": {"id": 3, "utterance": 1, "seen_rev": 7, "action": {"do": "annotate", "target": {"kind": "element", "id": 42, "fingerprint": 1234567890}, "note": "Delete is here"}}, "seen": {"label": "Delete", "role": "button", "bounds": {"x": 410.0, "y": 40.0, "w": 80.0, "h": 24.0}}}
 ```
 
 `PlannedAction` has `id` (ActionId), `utterance` (UtteranceId), `action` (Action), `seen_rev`
