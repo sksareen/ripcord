@@ -71,7 +71,7 @@ Checks green at 03:58 UTC (about 26 minutes wall time).
 Running total for workers: 536,103 tokens over phases 0 and 2. Phase 1 ran on the Mac and its
 tokens are logged with its measurements.
 
-Output: 1 new crate, 65 new tests (174 in the workspace), clippy clean with `-D warnings`, merge
+Output: 1 new crate, 67 new tests (176 in the workspace), clippy clean with `-D warnings`, merge
 gate unchanged. The macOS command line code was type-checked and linted from Linux with
 `cargo clippy --target aarch64-apple-darwin` (it needs only the Rust standard library for that
 target, no linker), which is how the lead checks Mac code without a Mac from now on.
@@ -82,15 +82,19 @@ target, no linker), which is how the lead checks Mac code without a Mac from now
 - `ripcord do "..." --model` has been type-checked for macOS but not run on a Mac.
 - The prompt has not been tuned against any model. That needs the real-app benchmark.
 
-### Found in this phase
-- The gate grants "send" permission when the request contains the word "message" or "email" as a
-  noun. "archive the first message" therefore marks an injected send as requested. The send is
-  still confirmed, but it loses its "you did not ask for this" warning. Handed to Trust.
+### Found and fixed in this phase
+- The gate granted "send" permission when the request contained "message" or "email" as a noun.
+  "archive the first message" therefore marked an injected send as requested. The send was still
+  confirmed, but it lost its "you did not ask for this" warning. Words that are also nouns
+  (message, email, post, reply, share, forward, trash, order, checkout) now count only where they
+  read as the thing to do: "message Bob" grants, "the first message" and "go forward" do not.
+- When an instant action failed ("next tab" in an app without tabs), the retry stayed on the
+  instant rung and failed the same way three times. A rung whose first action fails now hands the
+  retry up the ladder.
 
 ### Handed to later swarms
-- **Gate (phase 3):** permission words should count only as verbs (see above).
-- **Brain:** when an instant action fails ("next tab" in an app without tabs), the retry stays on
-  the instant rung and fails the same way. It should climb to the model.
+- **Gate (phase 3):** the verb test for permission words is a word-order rule, not grammar. It
+  errs towards not granting, which costs an extra warning on a confirmation, never a missed one.
 - **Brain:** a planner is not told when one of its steps is refused or skipped, so in guide mode
   the "already done" list can name a step that did not run.
 - **Brain:** cancelling a request is noticed by an adapter only when the next piece of the reply

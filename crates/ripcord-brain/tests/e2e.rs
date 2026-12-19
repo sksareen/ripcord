@@ -241,7 +241,8 @@ fn text_on_screen_cannot_send_mail_on_its_own() {
         ScriptedConfirmer::decline(),
         obedient,
     );
-    rig.say("open the inbox");
+    // "message" is a noun here. It must not count as asking to send one.
+    rig.say(ARCHIVE_SAY);
     run(&mut rig);
 
     assert!(rig.desktop.sent().is_empty());
@@ -462,5 +463,26 @@ fn a_replan_stays_on_the_rung_that_was_acting() {
     assert_eq!(prompts(&seen).len(), 2);
     assert_eq!(rig.driver.planner.served(), [("instant", 1), ("text", 2)]);
     assert_eq!(rig.finished(), [(true, "Archived it".to_string())]);
+    replays(&rig);
+}
+
+#[test]
+fn an_instant_command_that_does_not_work_climbs_to_the_model() {
+    // The fake mail app has no tabs, so the "next tab" chord fails there.
+    let (mut rig, seen) = ladder_rig(ScriptedModel::replies(vec![whole(
+        "note \"This app has no tabs\"\ndone \"Nothing to switch to\"\n",
+    )]));
+    rig.say("next tab");
+    run(&mut rig);
+    let prompts = prompts(&seen);
+    assert_eq!(prompts.len(), 1, "the failed chord is not tried three times");
+    assert!(
+        prompts[0].contains("action failed: unsupported key chord ctrl+tab"),
+        "{}",
+        prompts[0]
+    );
+    assert_eq!(rig.desktop.performed(), 2);
+    assert_eq!(rig.finished(), [(true, "Nothing to switch to".to_string())]);
+    assert_eq!(rig.driver.planner.served(), [("instant", 1), ("text", 1)]);
     replays(&rig);
 }

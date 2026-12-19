@@ -4,10 +4,14 @@
 //! model, microseconds), then a small text model reading the accessibility tree, then a vision
 //! model. A request starts on the first rung. When a rung fails before it has proposed anything,
 //! the request moves up one rung, carrying the reason along as a note. A rung that fails after it
-//! has started acting does not hand over: the next rung would not know what was done.
+//! has started acting does not hand over: the next rung would not know what was done. The one
+//! exception is a rung whose first action fails outright. Nothing was done, so the retry goes up.
 
 use ripcord_core::{PlanPoll, PlanRequest, Planner, UiSnapshot, UtteranceId};
 use std::collections::BTreeMap;
+
+/// How the session's note begins when it asks for a new plan because an action did not work.
+const ACTION_FAILED: &str = "action failed";
 
 struct Climb {
     request: PlanRequest,
@@ -61,7 +65,15 @@ impl Planner for Ladder {
         let previous = self.climbs.remove(&request.utterance);
         // The session plans one request at a time, so climbs for other requests are over.
         self.climbs.clear();
+        // The exception is a rung whose very first action failed outright: trying the same thing
+        // again will fail the same way, so the request moves up if there is anywhere to go.
+        let failed_at_once = request.done.is_empty()
+            && request
+                .note
+                .as_deref()
+                .is_some_and(|n| n.starts_with(ACTION_FAILED));
         let rung = match &previous {
+            Some(climb) if !fresh && failed_at_once && climb.rung + 1 < self.rungs.len() => climb.rung + 1,
             Some(climb) if !fresh => climb.rung,
             _ => 0,
         };

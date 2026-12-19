@@ -279,11 +279,47 @@ fn class_of_words(text: &str) -> BTreeSet<RiskClass> {
     out
 }
 
+/// Words from the lists above that name a thing as often as an act: "the first message", "go
+/// forward", "open the trash", "my last order".
+const ALSO_NOUNS: &[&str] = &[
+    "email", "message", "post", "reply", "share", "forward", "trash", "order", "checkout",
+];
+
+/// Words after which the next word is something the user is asking to be done.
+const BEFORE_A_VERB: &[&str] = &[
+    "and", "then", "please", "you", "just", "also", "now", "i", "we", "ll", "let", "lets", "us", "can",
+    "could", "would", "will", "should", "must",
+];
+
+/// Words that make a following "to" an intention ("I want to email Bob") and not a direction
+/// ("go to checkout").
+const BEFORE_TO: &[&str] = &[
+    "want", "wanna", "need", "like", "love", "have", "got", "going", "try", "trying", "time", "ready",
+];
+
 /// Which risky kinds of action the user's own words ask for.
 ///
-/// Deliberately a fixed word list, not a model: nothing on screen can influence it.
+/// Deliberately fixed word lists, not a model: nothing on screen can influence it. A word that can
+/// also be a noun counts only where it reads as the thing to do, so "archive the first message"
+/// asks for nothing risky while "message Bob" asks to send.
 pub fn grants(utterance: &str) -> BTreeSet<RiskClass> {
-    class_of_words(utterance)
+    let words: Vec<String> = words(utterance).collect();
+    let mut out = BTreeSet::new();
+    for (i, word) in words.iter().enumerate() {
+        if ALSO_NOUNS.contains(&word.as_str()) {
+            let before = |back: usize| i.checked_sub(back).map(|j| words[j].as_str());
+            let asked = match before(1) {
+                None => true,
+                Some("to") => before(2).is_some_and(|w| BEFORE_TO.contains(&w)),
+                Some(previous) => BEFORE_A_VERB.contains(&previous),
+            };
+            if !asked {
+                continue;
+            }
+        }
+        out.extend(class_of_words(word));
+    }
+    out
 }
 
 /// The risk class of an action given what is on screen. When several apply, the strictest wins.
@@ -497,6 +533,35 @@ mod tests {
         };
         off.tighten(&hostile);
         assert!(!off.speculate, "a project file cannot turn speculation back on");
+    }
+
+    #[test]
+    fn words_that_are_also_nouns_grant_only_as_the_thing_to_do() {
+        for nothing_risky in [
+            "archive the first message",
+            "open the email from Carol",
+            "go forward",
+            "open the trash",
+            "show my last order",
+            "go to checkout",
+            "scroll to the reply",
+            "don't email him",
+        ] {
+            assert!(grants(nothing_risky).is_empty(), "{nothing_risky:?}");
+        }
+        for (asked, class) in [
+            ("message Bob that I am late", RiskClass::Send),
+            ("please email this to Carol", RiskClass::Send),
+            ("write a note and post it", RiskClass::Send),
+            ("I want to reply to her", RiskClass::Send),
+            ("can you forward this", RiskClass::Send),
+            ("I'll share it now", RiskClass::Send),
+            ("send a message to Bob", RiskClass::Send),
+            ("trash it", RiskClass::Delete),
+            ("order two more", RiskClass::Purchase),
+        ] {
+            assert_eq!(grants(asked), BTreeSet::from([class]), "{asked:?}");
+        }
     }
 
     #[test]
