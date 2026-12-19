@@ -22,6 +22,7 @@ openai = ["local-models", "ripcord-brain/openai-tls"]
 [dependencies]
 ripcord-brain.workspace = true
 ripcord-core.workspace = true
+ripcord-engine.workspace = true
 serde_json.workspace = true
 
 [dev-dependencies]

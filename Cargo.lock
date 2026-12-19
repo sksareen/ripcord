@@ -1695,6 +1695,7 @@ version = "0.0.1"
 dependencies = [
  "ripcord-brain",
  "ripcord-core",
+ "ripcord-engine",
  "ripcord-fakes",
  "ripcord-mac",
  "serde_json",
@@ -1717,6 +1718,16 @@ dependencies = [
  "ripcord-core",
  "serde_json",
  "sherpa-onnx",
+]
+
+[[package]]
+name = "ripcord-engine"
+version = "0.0.1"
+dependencies = [
+ "ripcord-brain",
+ "ripcord-core",
+ "ripcord-fakes",
+ "serde_json",
 ]
 
 [[package]]

@@ -55,11 +55,27 @@ pub trait Planner {
     /// The words of this request are now final. A planner that holds back while the user is
     /// still speaking can go ahead. The default does nothing.
     fn finalized(&mut self, _utterance: UtteranceId) {}
+    /// The session's mode is `mode` from now on. Called once at the start and on every change, so
+    /// a planner can plan differently when it is only meant to guide. The default does nothing.
+    fn mode_changed(&mut self, _mode: Mode) {}
 }
 
 /// Asks the user to approve a risky action.
 pub trait Confirmer {
     fn ask(&mut self, action: &PlannedAction, class: RiskClass, unrequested: bool, reason: &str) -> bool;
+
+    /// The same question for a confirmer that cannot wait for the answer. Return `None` and feed
+    /// the driver [`Event::Confirmed`] when the user has decided; nothing runs until then. The
+    /// default answers on the spot with [`Confirmer::ask`].
+    fn ask_later(
+        &mut self,
+        action: &PlannedAction,
+        class: RiskClass,
+        unrequested: bool,
+        reason: &str,
+    ) -> Option<bool> {
+        Some(self.ask(action, class, unrequested, reason))
+    }
 }
 
 pub trait Clock {
@@ -103,7 +119,8 @@ pub struct Driver<E, H, P, C, K> {
 }
 
 impl<E: Eyes, H: Hands, P: Planner, C: Confirmer, K: Clock> Driver<E, H, P, C, K> {
-    pub fn new(session: Session, eyes: E, hands: H, planner: P, confirmer: C, clock: K) -> Self {
+    pub fn new(session: Session, eyes: E, hands: H, mut planner: P, confirmer: C, clock: K) -> Self {
+        planner.mode_changed(session.mode());
         let log = vec![LogEntry::Start {
             mode: session.mode(),
             policy: session.policy().clone(),
@@ -124,6 +141,13 @@ impl<E: Eyes, H: Hands, P: Planner, C: Confirmer, K: Clock> Driver<E, H, P, C, K
 
     pub fn log(&self) -> &[LogEntry] {
         &self.log
+    }
+
+    /// Hand over the log so far and start an empty one. For a long-running engine, which would
+    /// otherwise keep every screen it ever saw. Whoever takes the log owns keeping it replayable:
+    /// the pieces, in order, are the whole log.
+    pub fn take_log(&mut self) -> Vec<LogEntry> {
+        std::mem::take(&mut self.log)
     }
 
     pub fn effects(&self) -> impl Iterator<Item = &Effect> {
@@ -184,7 +208,11 @@ impl<E: Eyes, H: Hands, P: Planner, C: Confirmer, K: Clock> Driver<E, H, P, C, K
             at_ms,
             event: event.clone(),
         });
+        let mode_before = self.session.mode();
         let effects = self.session.handle(at_ms, event, &ui);
+        if self.session.mode() != mode_before {
+            self.planner.mode_changed(self.session.mode());
+        }
         for effect in effects {
             self.log.push(LogEntry::Effect {
                 at_ms,
@@ -235,8 +263,9 @@ impl<E: Eyes, H: Hands, P: Planner, C: Confirmer, K: Clock> Driver<E, H, P, C, K
                     unrequested,
                     reason,
                 } => {
-                    let allow = self.confirmer.ask(&action, class, unrequested, &reason);
-                    self.pending.push_back(Event::Confirmed { id: action.id, allow });
+                    if let Some(allow) = self.confirmer.ask_later(&action, class, unrequested, &reason) {
+                        self.pending.push_back(Event::Confirmed { id: action.id, allow });
+                    }
                 }
                 Effect::Finished { utterance, .. } => {
                     if self.planning == Some(utterance) {

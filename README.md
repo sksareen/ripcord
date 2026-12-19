@@ -19,6 +19,8 @@ Status: foundations. Nothing here controls a real computer yet.
   that acts on each line while the reply is still streaming, adapters for Ollama, LM Studio,
   OpenAI-compatible servers and Claude, and the ladder that tries the cheapest planner first.
   See `docs/brain.md`.
+- `ripcord-engine`: the engine as a service. One session spoken to in the wire protocol, as JSON
+  lines over standard input and output. This is what the menu bar app will start and talk to.
 
 ## Design principles
 
@@ -44,7 +46,8 @@ The wire protocol is described in `docs/protocol.md`.
 ## Not built yet
 
 - No screen capture, accessibility access, speech input, or input injection.
-- No network transport. The protocol types exist, but no WebSocket or stdio server does.
+- No menu bar app yet. The engine it will talk to exists (`ripcord serve`); voice is not wired
+  into it.
 - No vision planner or pointer model yet. The text planner reads the accessibility tree only.
 - No menu bar app, installer, or signed builds.
 

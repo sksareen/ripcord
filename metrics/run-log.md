@@ -195,3 +195,30 @@ target, no linker), which is how the lead checks Mac code without a Mac from now
 - **Shell:** the command line prints the story after the request ends. A live view needs the
   engine service and the protocol.
 
+
+## Phase 2: Engine service
+
+2026-12-19, 04:01 to 04:06 UTC in the cloud, lead only (Fable 5.2), no workers.
+
+- `ripcord-engine`: an `Engine` that takes client messages and returns server messages, and
+  `serve`, which runs one over JSON lines. Confirmations are answered by the client: the driver
+  can now defer them, and the session waits without blocking anything.
+- `ServerMsg::from_log` is the single mapping from the session log to the wire. The protocol
+  version and `hello` are enforced. `set_mode` is acknowledged and reaches the planners.
+- `ripcord serve [--mode M] [--model NAME]` on macOS. Physical input freezes the session in drive
+  mode only; in background mode the user keeps working and the hands no longer obey the halt flag.
+- 9 new tests, including two that run `serve` over real pipes with a client on another thread.
+  185 tests in the workspace.
+
+### Not verified
+- `ripcord serve` has been linted for macOS from Linux but not run on a Mac.
+
+### Handed to later swarms
+- **Shell:** the watcher will see the user's click on Ripcord's own confirm button as physical
+  input. The shell needs its windows excluded from the watcher, or to send `resume` after it.
+- **Engine:** an action in flight blocks the loop, so a `stop` from the client waits for it. A
+  long `wait` step is the worst case (10 s). The hands should poll the halt flag while waiting.
+- **Engine:** voice is not connected. `Engine::heard` exists for the ears to call.
+- **Engine:** the session log goes to a sink in memory. Writing it to disk for `ripcord-bench
+  replay` is not done.
+

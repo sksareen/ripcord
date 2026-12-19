@@ -7,7 +7,7 @@
 //! has started acting does not hand over: the next rung would not know what was done. The one
 //! exception is a rung whose first action fails outright. Nothing was done, so the retry goes up.
 
-use ripcord_core::{PlanPoll, PlanRequest, Planner, UiSnapshot, UtteranceId};
+use ripcord_core::{Mode, PlanPoll, PlanRequest, Planner, UiSnapshot, UtteranceId};
 use std::collections::BTreeMap;
 
 /// How the session's note begins when it asks for a new plan because an action did not work.
@@ -141,6 +141,12 @@ impl Planner for Ladder {
         if let Some(climb) = self.climbs.get_mut(&utterance) {
             climb.finalized = true;
             self.rungs[climb.rung].1.finalized(utterance);
+        }
+    }
+
+    fn mode_changed(&mut self, mode: Mode) {
+        for (_, planner) in &mut self.rungs {
+            planner.mode_changed(mode);
         }
     }
 }

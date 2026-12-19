@@ -8,14 +8,17 @@ use ripcord_core::{
     Clock, Confirmer, Driver, Element, Hands, InstantPlanner, Keymap, Mode, Outcome, PlannedAction, Policy,
     RiskClass, Session, Source, UtteranceId,
 };
+use ripcord_engine::{Engine, Touch};
 use ripcord_mac::ax::{Limits, MacEyes};
 use ripcord_mac::input::MacHands;
 use ripcord_mac::watch::Watcher;
 use ripcord_mac::{apps, input, perm};
 use std::cell::RefCell;
-use std::io::{IsTerminal, Write};
+use std::io::{BufReader, IsTerminal, Write};
 use std::process::ExitCode;
 use std::rc::Rc;
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::Arc;
 use std::time::{Duration, Instant};
 
 const HELP: &str = "\
@@ -28,6 +31,9 @@ ripcord: control your Mac by text (voice comes next)
                                        Do what the text says. Short commands such as \"scroll down\"
                                        need no model. Anything longer needs --model.
                                        Modes: dry-run (default), guide, background, drive
+  ripcord serve [--mode M] [--model NAME]
+                                       Run as the engine for an app: JSON messages, one per line,
+                                       on standard input and output (see docs/protocol.md)
   ripcord watch [--seconds N]          Show your own mouse and keyboard events as Ripcord sees them
   ripcord bench-senses [--out FILE]    Measure this Mac and write metrics/senses-mac.json
 
@@ -48,6 +54,7 @@ pub fn main() -> ExitCode {
         Some("snapshot") => snapshot(&args[1..], false),
         Some("labels") => snapshot(&args[1..], true),
         Some("do") => run_command(&args[1..]),
+        Some("serve") => serve(&args[1..]),
         Some("watch") => watch(&args[1..]),
         Some("bench-senses") => crate::bench::run(&args[1..]),
         Some("help" | "--help" | "-h") | None => {
@@ -299,17 +306,83 @@ fn ms(d: Duration) -> String {
     format!("{:.1} ms", d.as_secs_f64() * 1000.0)
 }
 
+/// The model named by `--model` or `RIPCORD_MODEL`, if any.
+fn chosen_model(args: &[String]) -> Result<Option<models::Chosen>, String> {
+    option(args, "--model")
+        .map(str::to_string)
+        .or_else(|| std::env::var("RIPCORD_MODEL").ok())
+        .filter(|name| !name.trim().is_empty())
+        .as_deref()
+        .map(models::choose)
+        .transpose()
+}
+
+/// The user's mouse and keyboard, for the engine. Their input only matters in drive mode, where
+/// Ripcord and the user would otherwise fight over one pointer.
+struct MacTouch {
+    watcher: Watcher,
+    halt: Arc<AtomicBool>,
+}
+
+impl Touch for MacTouch {
+    fn touched(&mut self, mode: Mode) -> bool {
+        let seen = self.watcher.seen();
+        if seen {
+            self.watcher.clear();
+        }
+        if mode != Mode::Drive {
+            self.halt.store(false, Ordering::SeqCst);
+            return false;
+        }
+        seen
+    }
+
+    fn lifted(&mut self) {
+        self.halt.store(false, Ordering::SeqCst);
+        self.watcher.clear();
+    }
+}
+
+/// Be the engine for a client such as the menu bar app. Standard output carries only protocol
+/// messages, so anything for a person goes to standard error.
+fn serve(args: &[String]) -> Result<(), String> {
+    let mode = parse_mode(args)?;
+    let chosen = chosen_model(args)?;
+    need_accessibility()?;
+    let policy = Policy::default();
+    let eyes = MacEyes::new(policy.excluded_apps.clone());
+    let hands = MacHands::new(eyes.live());
+    let halt = hands.halt_flag();
+    ripcord_mac::interactive_thread();
+    let watcher = Watcher::start(vec![halt.clone()])?;
+
+    let mut planner = Ladder::new().rung("instant", InstantPlanner::new(Keymap::mac()));
+    if let Some(chosen) = chosen {
+        if let Some(provider) = chosen.sends_screen_to {
+            eprintln!("ripcord: the text of the window in front is sent to {provider} to plan steps.");
+        }
+        planner = planner.rung(
+            "model",
+            StreamingPlanner::new(chosen.model, BrainConfig::default()),
+        );
+    }
+    let mut engine = Engine::new(mode, policy, eyes, hands, planner, WallClock(Instant::now()));
+    ripcord_engine::serve(
+        &mut engine,
+        BufReader::new(std::io::stdin()),
+        std::io::stdout().lock(),
+        MacTouch { watcher, halt },
+    )
+    .map_err(|e| format!("The connection to the client broke: {e}"))
+}
+
 fn run_command(args: &[String]) -> Result<(), String> {
     let text = positional(args, &["--mode", "--app", "--model"]).join(" ");
     if text.trim().is_empty() {
         return Err("Say what to do, for example: ripcord do \"scroll down\"".into());
     }
     let mode = parse_mode(args)?;
-    let model_name = option(args, "--model")
-        .map(str::to_string)
-        .or_else(|| std::env::var("RIPCORD_MODEL").ok())
-        .filter(|name| !name.trim().is_empty());
-    let chosen = model_name.as_deref().map(models::choose).transpose()?;
+    let chosen = chosen_model(args)?;
     need_accessibility()?;
     let policy = Policy::default();
     let mut eyes = MacEyes::with_limits(policy.excluded_apps.clone(), Limits::patient());
@@ -364,9 +437,7 @@ fn run_command(args: &[String]) -> Result<(), String> {
             },
             ..BrainConfig::default()
         };
-        let mut text_planner = StreamingPlanner::new(chosen.model, config);
-        text_planner.set_guide(mode == Mode::Guide);
-        planner = planner.rung("model", text_planner);
+        planner = planner.rung("model", StreamingPlanner::new(chosen.model, config));
     }
     let mut driver = Driver::new(
         Session::new(mode, policy),

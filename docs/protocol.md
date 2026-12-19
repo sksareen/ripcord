@@ -1,9 +1,13 @@
 # Ripcord wire protocol, v1
 
-Status: the transport is not implemented yet. The local WebSocket and stdio transports
-described here do not exist in the code. The Rust types in `crates/ripcord-core/src/protocol.rs`,
-`session.rs`, `action.rs` and `gate.rs` are the contract. If this document and the types
-disagree, the types win and this document is wrong.
+Status: the stdio transport exists. `ripcord serve` (crate `ripcord-engine`) speaks this protocol
+on its standard input and output, one JSON message per line. A client starts the engine as a child
+process, so there is no port to open and nothing for another program or a web page to connect to.
+There is no WebSocket transport. Voice (`listen`) is not connected yet and answers with an `error`.
+
+The Rust types in `crates/ripcord-core/src/protocol.rs`, `session.rs`, `action.rs` and `gate.rs`
+are the contract. If this document and the types disagree, the types win and this document is
+wrong.
 
 ## Envelope
 
@@ -15,8 +19,8 @@ line on stdio. The `type` field names the variant. Enum tags are snake_case.
 {"v": 1, "type": "stop"}
 ```
 
-The `protocol.rs` module comment says the engine rejects a `hello` whose major version it does
-not speak. No code enforces this yet.
+The engine answers any message whose `v` it does not speak with an `error` and does nothing else.
+Until a client has said `hello`, every other message is answered with an `error`.
 
 ## Client to engine: `ClientMsg`
 
@@ -44,13 +48,13 @@ not speak. No code enforces this yet.
 
 | `type` | Fields | Meaning |
 | --- | --- | --- |
-| `welcome` | `engine` (string), `mode` (Mode) | Reply to `hello`. Gives the engine name and current mode. |
+| `welcome` | `engine` (string), `mode` (Mode) | Reply to `hello` and to `set_mode`. Gives the engine name and the mode now in force. |
 | `phase` | `phase` (Phase) | The session phase changed. |
 | `transcript` | `utterance` (UtteranceId), `text` (string), `is_final` (bool) | Speech or typed text. Partials reuse the utterance id. |
-| `acting` | `action` (PlannedAction) | An action was released to the hands. |
-| `annotate` | `action` (PlannedAction) | Draw this on the overlay. |
-| `confirm_request` | `action` (PlannedAction), `class` (RiskClass), `unrequested` (bool), `reason` (string) | The user must allow or refuse this action. |
-| `refused` | `action` (PlannedAction), `reason` (string) | The gate or the user turned the action down. |
+| `acting` | `action` (PlannedAction), `seen` (Seen, optional) | An action was released to the hands. |
+| `annotate` | `action` (PlannedAction), `seen` (Seen, optional) | Draw this on the overlay. |
+| `confirm_request` | `action` (PlannedAction), `seen` (Seen, optional), `class` (RiskClass), `unrequested` (bool), `reason` (string) | The user must allow or refuse this action. |
+| `refused` | `action` (PlannedAction), `seen` (Seen, optional), `reason` (string) | The gate or the user turned the action down. |
 | `finished` | `utterance` (UtteranceId), `ok` (bool), `summary` (string) | The request ended. |
 | `mark` | `utterance` (UtteranceId), `mark` (Mark), `at_ms` (u64) | A point on the latency timeline of one request. |
 | `error` | `message` (string) | A protocol or engine error. The text is free-form. |
@@ -66,6 +70,15 @@ not speak. No code enforces this yet.
 {"v": 1, "type": "finished", "utterance": 1, "ok": true, "summary": "Deleted the draft."}
 {"v": 1, "type": "mark", "utterance": 1, "mark": "speech_end", "at_ms": 1820}
 {"v": 1, "type": "error", "message": "malformed message"}
+```
+
+`Seen` is the element the action is aimed at, as it was on screen at that moment: `label`
+(string), `role` (Role) and `bounds` (`x`, `y`, `w`, `h` in screen points). It is what a client
+uses to say "Click Send" and to draw on the right spot. It is omitted when the action has no
+element target. The screen itself is never sent.
+
+```json
+{"v": 1, "type": "annotate", "action": {"id": 3, "utterance": 1, "seen_rev": 7, "action": {"do": "annotate", "target": {"kind": "element", "id": 42, "fingerprint": 1234567890}, "note": "Delete is here"}}, "seen": {"label": "Delete", "role": "button", "bounds": {"x": 410.0, "y": 40.0, "w": 80.0, "h": 24.0}}}
 ```
 
 `PlannedAction` has `id` (ActionId), `utterance` (UtteranceId), `action` (Action), `seen_rev`
@@ -155,8 +168,14 @@ treat `fingerprint` as an opaque value and echo it back unchanged.
 
 ## Typical exchange
 
-The order below follows the session rules. The mapping from session effects to these messages
-is not written down in the source yet, so treat this as the intended flow.
+`ServerMsg::from_log` in `protocol.rs` is the whole mapping from the session to the wire: every
+entry of the session log either becomes one message or is internal (plan requests and screen
+snapshots are not sent). The exchange below is what the engine sends, with the latency marks
+between the lines left out.
+
+A `confirm_request` never blocks the engine. The session waits, doing nothing, until the client
+sends `confirm` with the action's id. An answer for any other id is ignored. If the client closes
+its end, whatever is running is stopped.
 
 ```
 client -> {"v":1,"type":"hello","client":"menu-bar"}
