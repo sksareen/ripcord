@@ -500,7 +500,9 @@ fn answering_a_confirmation_by_hand_does_not_freeze() {
             json!({"v": 1, "type": "confirm", "id": id, "allow": true})
         )
         .unwrap();
-        read_until(&mut lines, &mut got, |m| m["type"] == "finished");
+        // Read to the end of the request: hanging up earlier would break the engine's pipe
+        // while it is still writing.
+        read_until(&mut lines, &mut got, |m| m["phase"] == "idle");
         got
     });
 
