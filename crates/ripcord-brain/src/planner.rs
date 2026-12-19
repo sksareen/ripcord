@@ -12,8 +12,12 @@ use crate::lang::{parse_line, Line, LineBuffer};
 use crate::listing::{Limits, Listing, Resolved};
 use crate::model::{ChatModel, ChatStream, StreamPoll};
 use crate::prompt::{self, Turn};
-use ripcord_core::{Action, Mode, PlanPoll, PlanRequest, Planner, UiSnapshot, UtteranceId};
+use ripcord_core::{Action, ElementId, Mode, PlanPoll, PlanRequest, Planner, UiSnapshot, UtteranceId};
 use std::collections::{BTreeMap, VecDeque};
+
+/// The note for a model that wrote the same steps as in its previous reply.
+pub const REPEATED: &str = "your reply was the same as your previous one. Those steps are already done and the \
+                            screen shows their result. Write the next step, or `done` if the request is complete";
 
 #[derive(Debug, Clone, PartialEq)]
 pub struct BrainConfig {
@@ -78,6 +82,13 @@ struct Plan {
     issued: Vec<Action>,
     /// Resolved steps not yet handed over, with the revision the model saw.
     queue: VecDeque<(Action, u64)>,
+    /// Steps of the reply being read, and of the reply before it that ended in `look`.
+    this_reply: Vec<Action>,
+    last_reply: Vec<Action>,
+    /// The model has been told it repeated itself.
+    warned: bool,
+    /// Labels of every element shown to the model for this request.
+    labels: BTreeMap<ElementId, String>,
     stage: Stage,
 }
 
@@ -123,6 +134,10 @@ impl<M: ChatModel> Planner for StreamingPlanner<M> {
                 turns: 0,
                 issued: Vec::new(),
                 queue: VecDeque::new(),
+                this_reply: Vec::new(),
+                last_reply: Vec::new(),
+                warned: false,
+                labels: BTreeMap::new(),
                 stage: Stage::Ask,
             },
         );
@@ -173,7 +188,9 @@ impl<M: ChatModel> Planner for StreamingPlanner<M> {
                     }
                     plan.turns += 1;
                     self.stats.model_calls += 1;
-                    let listing = Listing::of(ui);
+                    let listing = Listing::of(ui).remembering(&plan.labels);
+                    plan.labels
+                        .extend(listing.labels().map(|(id, label)| (id, label.to_string())));
                     let done: Vec<Action> = plan.request.done.iter().chain(&plan.issued).cloned().collect();
                     let turn = Turn {
                         request: &plan.request.text,
@@ -241,12 +258,27 @@ impl<M: ChatModel> Planner for StreamingPlanner<M> {
                     match resolved {
                         Ok(Resolved::Steps(steps)) => {
                             let finished = steps.iter().any(|a| matches!(a, Action::Done { .. }));
+                            plan.this_reply.extend(steps.iter().cloned());
                             plan.queue.extend(steps.into_iter().map(|a| (a, rev)));
                             if finished || last {
                                 plan.stage = Stage::Finished;
                             }
                         }
                         Ok(Resolved::Look) => {
+                            // Small models can get stuck writing the same step and `look` over
+                            // and over, as if the step had not happened. Say so once it does.
+                            let reply = std::mem::take(&mut plan.this_reply);
+                            if !reply.is_empty() && reply == plan.last_reply {
+                                if plan.warned {
+                                    // Told once already. More calls only repeat it again.
+                                    plan.stage =
+                                        Stage::Failed("the model kept repeating the same steps".into());
+                                    continue;
+                                }
+                                plan.warned = true;
+                                plan.note = Some(REPEATED.into());
+                            }
+                            plan.last_reply = reply;
                             if self.config.settle_ms > 0 {
                                 plan.queue.push_back((
                                     Action::Wait {

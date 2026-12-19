@@ -143,7 +143,8 @@ impl UiSnapshot {
         hits.into_iter().map(|(_, e)| e).collect()
     }
 
-    /// Elements a user can act on, in reading order. Numbered labels ("click 2") index into this,
+    /// Elements a user can act on: the focused app's in reading order, then any other app's.
+    /// Numbered labels ("click 2") index into this,
     /// starting at 1. Windows, disabled elements and read-only content are left out.
     pub fn actionable(&self) -> Vec<&Element> {
         let mut v: Vec<&Element> = self
@@ -151,9 +152,13 @@ impl UiSnapshot {
             .iter()
             .filter(|e| e.enabled && !matches!(e.role, Role::Window) && !e.role.is_content())
             .collect();
+        // The focused app first, then anything else on screen, each in reading order. Mixing
+        // two apps' controls by position puts a password manager's buttons between a mail
+        // app's rows, and small models then mistake one number for its neighbour.
+        let elsewhere = |e: &Element| self.focused_app.as_deref().is_some_and(|app| e.app != app);
         v.sort_by(|a, b| {
-            (a.bounds.y, a.bounds.x)
-                .partial_cmp(&(b.bounds.y, b.bounds.x))
+            (elsewhere(a), a.bounds.y, a.bounds.x)
+                .partial_cmp(&(elsewhere(b), b.bounds.y, b.bounds.x))
                 .unwrap_or(std::cmp::Ordering::Equal)
         });
         v

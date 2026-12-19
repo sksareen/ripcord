@@ -319,6 +319,40 @@ fn a_model_that_never_finishes_is_stopped() {
 }
 
 #[test]
+fn a_model_that_repeats_itself_is_told_so_and_can_move_on() {
+    // A small model selected the row, looked, and selected it again, eight times over. The
+    // second identical reply earns a note; a model that reads it finishes the job.
+    let (mut rig, seen) = mail(ScriptedModel::respond(|req, _| {
+        let p = &req.user;
+        if p.contains("same as your previous one") {
+            whole(&format!("click {}\ndone \"Archived it\"\n", n(p, "Archive")))
+        } else {
+            whole(&format!("click {}\nlook\n", n(p, ALICE)))
+        }
+    }));
+    rig.say(ARCHIVE_SAY);
+    run(&mut rig);
+    let asked = prompts(&seen);
+    assert_eq!(asked.len(), 3, "{asked:#?}");
+    assert!(!asked[1].contains("same as your previous one"));
+    assert!(asked[2].contains(ripcord_brain::REPEATED), "{}", asked[2]);
+    assert_eq!(rig.desktop.archived(), [ALICE]);
+    replays(&rig);
+
+    // One that keeps going after the note is stopped, rather than spending all its calls.
+    let (mut rig, seen) = mail(ScriptedModel::respond(|req, _| {
+        whole(&format!("click {}\nlook\n", n(&req.user, ALICE)))
+    }));
+    rig.say(ARCHIVE_SAY);
+    run(&mut rig);
+    assert_eq!(prompts(&seen).len(), 3);
+    assert_eq!(
+        rig.finished(),
+        [(false, "the model kept repeating the same steps".to_string())]
+    );
+}
+
+#[test]
 fn no_model_call_is_made_until_the_words_are_final() {
     let (mut rig, seen) = mail(ScriptedModel::respond(|req, _| whole(&archive_reply(&req.user))));
     rig.say_partial(1, "archive the");
@@ -406,20 +440,15 @@ fn instant_commands_never_reach_a_model() {
 }
 
 #[test]
-fn anything_else_climbs_to_the_model_with_the_reason() {
+fn anything_else_climbs_to_the_model_without_a_note() {
     let (mut rig, seen) = ladder_rig(ScriptedModel::respond(|req, _| whole(&archive_reply(&req.user))));
     rig.say(ARCHIVE_SAY);
     run(&mut rig);
     assert_eq!(rig.desktop.archived(), [ALICE]);
     let prompts = prompts(&seen);
     assert_eq!(prompts.len(), 1);
-    assert!(
-        prompts[0].contains(
-            "Note from the previous attempt: the instant planner passed this on (not an instant command)"
-        ),
-        "{}",
-        prompts[0]
-    );
+    // "Not an instant command" means nothing to a model, and small models act on any note.
+    assert!(!prompts[0].contains("Note from"), "{}", prompts[0]);
     assert_eq!(rig.driver.planner.served(), [("instant", 1), ("text", 1)]);
     replays(&rig);
 }

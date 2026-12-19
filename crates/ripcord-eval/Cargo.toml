@@ -1,0 +1,18 @@
+[package]
+name = "ripcord-eval"
+description = "Run the benchmark's requests through a real model on the in-memory desktops"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = false
+
+[dependencies]
+anyhow.workspace = true
+ripcord-bench = { path = "../ripcord-bench" }
+ripcord-brain = { workspace = true, features = ["openai"] }
+ripcord-core.workspace = true
+ripcord-engine.workspace = true
+ripcord-fakes.workspace = true
+serde.workspace = true
+serde_json.workspace = true

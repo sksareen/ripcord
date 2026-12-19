@@ -23,4 +23,4 @@ pub mod providers;
 pub use ladder::Ladder;
 pub use listing::{Limits, Listing};
 pub use model::{ChatModel, ChatRequest, ChatStream, StreamPoll};
-pub use planner::{BrainConfig, BrainStats, StreamingPlanner};
+pub use planner::{BrainConfig, BrainStats, StreamingPlanner, REPEATED};
