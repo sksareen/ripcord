@@ -1,0 +1,32 @@
+[package]
+name = "ripcord-ears"
+description = "Speech front end for Ripcord: microphone, voice activity detection and streaming transcripts as session events"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[features]
+# Default is empty: pipeline types, utterance ids, WAV reader and resampler only.
+default = []
+# Silero VAD + Parakeet v3 through sherpa-onnx (statically linked ONNX Runtime).
+# Never link whisper.cpp or llama.cpp into the same binary: duplicate ggml symbols crash.
+sherpa = ["dep:sherpa-onnx"]
+# Microphone capture through cpal (default input device, resampled to 16 kHz mono).
+mic = ["dep:cpal"]
+
+[dependencies]
+ripcord-core.workspace = true
+sherpa-onnx = { version = "=2.0.4", optional = true }
+cpal = { version = "0.15", optional = true }
+
+[dev-dependencies]
+serde_json.workspace = true
+
+[[example]]
+name = "bench_wav"
+required-features = ["sherpa"]
+
+[[example]]
+name = "listen"
+required-features = ["sherpa", "mic"]

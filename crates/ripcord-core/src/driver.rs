@@ -7,7 +7,7 @@
 
 use crate::action::{PlannedAction, UtteranceId};
 use crate::gate::RiskClass;
-use crate::session::{Effect, Event, Mode, Session};
+use crate::session::{Effect, Event, Mark, Mode, Session};
 use crate::ui::UiSnapshot;
 use serde::{Deserialize, Serialize};
 use std::collections::VecDeque;
@@ -52,6 +52,9 @@ pub trait Planner {
     fn start(&mut self, request: &PlanRequest, ui: &UiSnapshot);
     fn poll(&mut self, utterance: UtteranceId, ui: &UiSnapshot) -> PlanPoll;
     fn cancel(&mut self, utterance: UtteranceId);
+    /// The words of this request are now final. A planner that holds back while the user is
+    /// still speaking can go ahead. The default does nothing.
+    fn finalized(&mut self, _utterance: UtteranceId) {}
 }
 
 /// Asks the user to approve a risky action.
@@ -240,6 +243,11 @@ impl<E: Eyes, H: Hands, P: Planner, C: Confirmer, K: Clock> Driver<E, H, P, C, K
                         self.planning = None;
                     }
                 }
+                Effect::Mark {
+                    utterance,
+                    mark: Mark::SpeechEnd,
+                    ..
+                } => self.planner.finalized(utterance),
                 Effect::Phase { .. } | Effect::Refused { .. } | Effect::Mark { .. } => {}
             }
         }
