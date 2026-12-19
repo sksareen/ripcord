@@ -207,7 +207,8 @@ final class AppStateTests: XCTestCase {
         XCTAssertEqual(
             places.map(\.path),
             [
-                "/tmp/dev/ripcord", "/Applications/Ripcord.app/Contents/MacOS/ripcord", "/Users/someone/.cargo/bin/ripcord",
+                "/tmp/dev/ripcord", "/Applications/Ripcord.app/Contents/MacOS/ripcord-engine",
+                "/Applications/Ripcord.app/Contents/MacOS/ripcord", "/Users/someone/.cargo/bin/ripcord",
                 "/opt/homebrew/bin/ripcord", "/usr/local/bin/ripcord",
             ]
         )
@@ -227,10 +228,28 @@ final class AppStateTests: XCTestCase {
         let home = URL(fileURLWithPath: "/Users/someone")
 
         XCTAssertTrue(EngineLocator.sameFile(app, app))
-        let found = EngineLocator.find(environment: [:], appExecutable: app, home: home) {
+        XCTAssertFalse(EngineLocator.sameFile(app, folder.appendingPathComponent("missing")))
+
+        // The test runs on disks of both kinds, so it brings its own that ignores case.
+        let ignoringCase: (URL, URL) -> Bool = { $0.path.lowercased() == $1.path.lowercased() }
+        let found = EngineLocator.find(
+            environment: [:],
+            appExecutable: app,
+            home: home,
+            isSameFile: ignoringCase
+        ) {
             $0 == folder.appendingPathComponent("ripcord").path || $0.hasPrefix("/opt/")
         }
         XCTAssertEqual(found?.path, "/opt/homebrew/bin/ripcord")
+
+        // An engine shipped beside the app under its own name is found on any disk.
+        let shipped = EngineLocator.find(
+            environment: [:],
+            appExecutable: app,
+            home: home,
+            isSameFile: ignoringCase
+        ) { $0.hasSuffix("/ripcord-engine") || $0.hasSuffix("/ripcord") }
+        XCTAssertEqual(shipped?.lastPathComponent, "ripcord-engine")
     }
 
     func testHowTheEngineIsStartedAndWhatIsSaidWhenItStops() {

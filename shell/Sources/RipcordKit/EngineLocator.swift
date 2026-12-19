@@ -4,13 +4,18 @@ import Foundation
 public enum EngineLocator {
     /// Where to look, in order: an explicit override, next to the app's own executable (how a
     /// release ships), then the places `cargo install` and Homebrew put it.
+    ///
+    /// A release names the engine beside the app `ripcord-engine`. Most Macs use a disk that
+    /// ignores case, where `ripcord` beside `Ripcord` is the app itself.
     public static func candidates(environment: [String: String], appExecutable: URL?, home: URL) -> [URL] {
         var places: [URL] = []
         if let override = environment["RIPCORD_ENGINE"], !override.isEmpty {
             places.append(URL(fileURLWithPath: override))
         }
         if let appExecutable {
-            places.append(appExecutable.deletingLastPathComponent().appendingPathComponent("ripcord"))
+            let folder = appExecutable.deletingLastPathComponent()
+            places.append(folder.appendingPathComponent("ripcord-engine"))
+            places.append(folder.appendingPathComponent("ripcord"))
         }
         places.append(home.appendingPathComponent(".cargo/bin/ripcord"))
         places.append(URL(fileURLWithPath: "/opt/homebrew/bin/ripcord"))
