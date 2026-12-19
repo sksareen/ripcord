@@ -839,7 +839,7 @@ pub fn run(args: &[String]) -> Result<(), String> {
     let mut drive_state = "not requested (run with --drive)".to_string();
     if drive {
         let idle = input::seconds_since_user_input();
-        if idle < 5.0 {
+        if idle < 15.0 {
             drive_state = format!("skipped: the mouse or keyboard was used {idle:.1} s ago");
         } else {
             let before_app = eyes.frontmost_app();
